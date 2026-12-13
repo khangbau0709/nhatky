@@ -1,0 +1,2050 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NAS100 Lot &amp; Nhật ký ATAS X (The5ers)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Be Vietnam Pro & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Be Vietnam Pro', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            pastel: {
+              pink: '#FBCFFC',
+              white: '#FFFFFF',
+              purple: '#BE79DF',
+              purpleDark: '#A65EC9',
+              mint: '#CFF1EF',
+              ink: '#2D1B3D',
+              muted: '#6B567C',
+            },
+          },
+          boxShadow: {
+            soft: '0 10px 28px -10px rgba(190, 121, 223, 0.22)',
+            btn: '0 6px 16px -4px rgba(190, 121, 223, 0.45)',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background:
+        radial-gradient(circle at 10% 8%, rgba(251, 207, 252, 0.85) 0%, rgba(251, 207, 252, 0) 48%),
+        radial-gradient(circle at 90% 88%, rgba(207, 241, 239, 0.55) 0%, rgba(255, 255, 255, 0) 50%),
+        linear-gradient(135deg, #FBCFFC 0%, #FDF2FE 36%, #FFFFFF 100%);
+      background-attachment: fixed;
+    }
+
+    input[type='number']::-webkit-inner-spin-button,
+    input[type='number']::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type='number'] {
+      -moz-appearance: textfield;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #fdf2fe;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #e5b7f6;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #be79df;
+    }
+  </style>
+</head>
+
+<body class="text-[#2D1B3D] font-sans antialiased min-h-screen selection:bg-[#BE79DF]/25 selection:text-[#2D1B3D]">
+  <!-- Toast thông báo -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-[#BE79DF] text-[#FFFFFF] font-semibold text-sm shadow-btn">
+      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+      <span id="toast-text">Đã lưu</span>
+    </div>
+  </div>
+
+  <!-- Modal xác nhận (thay thế confirm()) -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#2D1B3D]/40 backdrop-blur-xs">
+    <div class="w-full max-w-sm rounded-3xl bg-[#FFFFFF] border border-[#FBCFFC] p-5 shadow-soft">
+      <h3 id="confirm-title" class="text-base font-extrabold text-[#2D1B3D]">Xác nhận thao tác</h3>
+      <p id="confirm-message" class="text-xs text-[#6B567C] mt-1.5 leading-relaxed">Bạn có chắc chắn muốn thực hiện hành động này?</p>
+      <div class="mt-5 flex items-center justify-end gap-2">
+        <button id="btn-confirm-cancel" type="button" class="px-4 py-2 rounded-xl bg-[#FDF2FE] hover:bg-[#FBCFFC]/60 text-xs font-bold text-[#6B567C] cursor-pointer transition-colors">
+          Hủy bỏ
+        </button>
+        <button id="btn-confirm-ok" type="button" class="px-4 py-2 rounded-xl bg-[#BE79DF] hover:bg-[#A65EC9] text-xs font-bold text-[#FFFFFF] shadow-btn cursor-pointer transition-colors">
+          Xác nhận
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Khung chính -->
+  <div class="max-w-6xl mx-auto px-3 sm:px-5 py-4 sm:py-6">
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-4 border-b border-[#FBCFFC]">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-[#BE79DF] text-[#FFFFFF] flex items-center justify-center font-mono font-bold text-sm shadow-btn shrink-0">
+          US
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-[#2D1B3D]">NAS100 Lot &amp; Nhật ký ATAS X</h1>
+            <span class="px-2.5 py-0.5 text-[11px] font-bold rounded-full bg-[#CFF1EF] text-[#2D1B3D] border border-[#b2e4e1]">
+              The5ers
+            </span>
+          </div>
+          <p class="text-xs text-[#6B567C] mt-0.5">
+            Orderflow &amp; Volume Profile • <span id="header-spec-summary" class="font-mono font-semibold text-[#2D1B3D]">1 Lot = $1/giá • Step 0.01</span>
+          </p>
+        </div>
+      </div>
+
+      <button
+        id="btn-toggle-settings"
+        type="button"
+        class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#FFFFFF]/90 hover:bg-[#FFFFFF] border border-[#FBCFFC] text-xs sm:text-sm font-semibold text-[#2D1B3D] shadow-soft transition-all cursor-pointer"
+      >
+        <svg class="w-4 h-4 text-[#BE79DF]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <span>Cài đặt The5ers</span>
+      </button>
+    </header>
+
+    <!-- Panel Cài đặt The5ers (Thu gọn mặc định) -->
+    <section id="settings-panel" class="hidden mb-5 rounded-3xl bg-[#FFFFFF]/95 backdrop-blur-sm border border-[#FBCFFC] p-4 sm:p-5 shadow-soft">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-sm font-bold text-[#2D1B3D]">Thông số kỹ thuật NAS100 (The5ers)</h2>
+          <p class="text-xs text-[#6B567C]">Tự động lưu vào trình duyệt. Daily Loss 5% được tính theo Vốn ban đầu quỹ.</p>
+        </div>
+        <button id="btn-reset-specs" type="button" class="text-xs font-semibold text-[#FFFFFF] bg-[#BE79DF] hover:bg-[#A65EC9] px-3 py-1.5 rounded-xl transition-colors cursor-pointer shadow-sm">
+          Khôi phục mặc định
+        </button>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div>
+          <label class="block text-[11px] font-semibold text-[#6B567C] mb-1">Vốn ban đầu quỹ ($)</label>
+          <input id="spec-initial-balance" type="number" step="1" min="100" class="w-full px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#FBCFFC] text-sm font-mono font-semibold text-[#2D1B3D] focus:outline-none focus:border-[#BE79DF]" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[#6B567C] mb-1">1 giá / 1 Lot ($)</label>
+          <input id="spec-contract-size" type="number" step="0.01" min="0.01" class="w-full px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#FBCFFC] text-sm font-mono font-semibold text-[#2D1B3D] focus:outline-none focus:border-[#BE79DF]" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[#6B567C] mb-1">Bước nhảy (Step)</label>
+          <input id="spec-volume-step" type="number" step="0.01" min="0.001" class="w-full px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#FBCFFC] text-sm font-mono font-semibold text-[#2D1B3D] focus:outline-none focus:border-[#BE79DF]" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[#6B567C] mb-1">Lot tối thiểu</label>
+          <input id="spec-min-volume" type="number" step="0.01" min="0.001" class="w-full px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#FBCFFC] text-sm font-mono font-semibold text-[#2D1B3D] focus:outline-none focus:border-[#BE79DF]" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[#6B567C] mb-1">Lot tối đa</label>
+          <input id="spec-max-volume" type="number" step="1" min="1" class="w-full px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#FBCFFC] text-sm font-mono font-semibold text-[#2D1B3D] focus:outline-none focus:border-[#BE79DF]" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-[#6B567C] mb-1">Spread mặc định</label>
+          <input id="spec-default-spread" type="number" step="0.1" min="0" class="w-full px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#FBCFFC] text-sm font-mono font-semibold text-[#2D1B3D] focus:outline-none focus:border-[#BE79DF]" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Thanh điều hướng 3 Tab chính -->
+    <nav class="grid grid-cols-3 gap-2 p-1.5 mb-5 rounded-2xl bg-[#FFFFFF]/90 border border-[#FBCFFC] shadow-soft">
+      <button id="nav-tab-calc" type="button" class="nav-tab py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 bg-[#BE79DF] text-[#FFFFFF] shadow-sm">
+        <span>1. Tính Lot</span>
+      </button>
+      <button id="nav-tab-journal" type="button" class="nav-tab py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 text-[#6B567C] hover:text-[#2D1B3D] hover:bg-[#FDF2FE]">
+        <span>2. Nhật ký ATAS X</span>
+        <span id="nav-journal-count" class="px-1.5 py-0.5 rounded-full text-[10px] font-mono bg-[#CFF1EF] text-[#2D1B3D]">0</span>
+      </button>
+      <button id="nav-tab-stats" type="button" class="nav-tab py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 text-[#6B567C] hover:text-[#2D1B3D] hover:bg-[#FDF2FE]">
+        <span>3. Thống kê &amp; Fixed Lot</span>
+      </button>
+    </nav>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: TÍNH LOT (The5ers NAS100)                                      -->
+    <!-- ===================================================================== -->
+    <div id="view-calc" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5 items-start">
+      <!-- Cột phải: Kết quả Lot & Session Guardrail (lên đầu trên mobile) -->
+      <div class="order-1 lg:order-2 lg:col-span-5 space-y-4">
+        <!-- Hero Result Card -->
+        <section class="rounded-3xl bg-[#FFFFFF]/95 backdrop-blur-sm border border-[#FBCFFC] p-4 sm:p-5 shadow-soft">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#6B567C]">Khối lượng khuyến nghị</span>
+            <div class="flex items-center gap-1.5">
+              <span id="calc-dir-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-[#CFF1EF] text-[#2D1B3D]">BUY</span>
+              <span id="safe-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#CFF1EF] text-[#2D1B3D]">An toàn</span>
+            </div>
+          </div>
+
+          <div class="flex items-baseline justify-between gap-2 py-2">
+            <div class="flex items-baseline gap-2">
+              <span id="output-lot" class="text-5xl sm:text-6xl font-mono font-bold tracking-tight text-[#2D1B3D] tabular-nums">0.00</span>
+              <span class="text-sm font-bold text-[#6B567C] uppercase">Lot</span>
+            </div>
+          </div>
+
+          <!-- 2 Nút hành động chính -->
+          <div class="grid grid-cols-2 gap-2 mt-2">
+            <button
+              id="btn-copy-lot"
+              type="button"
+              class="inline-flex items-center justify-center gap-1.5 px-3 py-3 rounded-2xl bg-[#BE79DF] hover:bg-[#A65EC9] active:scale-[0.98] text-[#FFFFFF] font-bold text-xs sm:text-sm transition-all shadow-btn cursor-pointer"
+              title="Phím tắt: Enter"
+            >
+              <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span id="copy-label">Sao chép Lot</span>
+            </button>
+            <button
+              id="btn-send-to-journal"
+              type="button"
+              class="inline-flex items-center justify-center gap-1.5 px-3 py-3 rounded-2xl bg-[#CFF1EF] hover:bg-[#b8e6e3] active:scale-[0.98] text-[#2D1B3D] border border-[#b2e4e1] font-bold text-xs sm:text-sm transition-all cursor-pointer"
+            >
+              <span>+ Ghi vào Nhật ký</span>
+            </button>
+          </div>
+
+          <!-- Cảnh báo -->
+          <div id="alert-box" class="hidden mt-3 p-3 rounded-2xl text-xs font-semibold leading-relaxed border"></div>
+
+          <!-- Chi tiết rủi ro -->
+          <div class="mt-4 pt-4 border-t border-[#FBCFFC]/80 grid grid-cols-2 gap-3">
+            <div class="p-3 rounded-2xl bg-[#FDF7FE] border border-[#FBCFFC]">
+              <div class="text-[11px] font-semibold text-[#6B567C]">Tiền lỗ thực tế</div>
+              <div class="mt-1 flex items-baseline gap-1.5 flex-wrap">
+                <span id="output-actual-risk" class="text-base font-mono font-bold text-[#2D1B3D] tabular-nums">$0.00</span>
+                <span id="output-actual-risk-pct" class="text-xs font-mono font-semibold text-[#6B567C] tabular-nums">(0.00%)</span>
+              </div>
+            </div>
+            <div class="p-3 rounded-2xl bg-[#CFF1EF]/55 border border-[#CFF1EF]">
+              <div class="text-[11px] font-semibold text-[#6B567C]">SL hiệu dụng</div>
+              <div class="mt-1 flex items-baseline gap-1.5">
+                <span id="output-effective-sl" class="text-base font-mono font-bold text-[#2D1B3D] tabular-nums">17.0</span>
+                <span class="text-[11px] font-semibold text-[#6B567C]">điểm giá</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dự kiến Take Profit (2R / 3R / 4R) nền #CFF1EF -->
+          <div class="mt-4">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#6B567C]">Dự kiến Take Profit</span>
+              <span id="effective-sl-detail" class="px-2 py-0.5 rounded-full bg-[#CFF1EF] text-[11px] font-mono font-semibold text-[#2D1B3D]">SL 15 + Spread 2</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="p-2.5 rounded-2xl bg-[#CFF1EF] border border-[#b8e6e3] text-center">
+                <div class="text-[11px] font-extrabold text-[#2D1B3D]">2R</div>
+                <div id="tp-2r-usd" class="text-sm font-mono font-bold text-[#2D1B3D] tabular-nums mt-0.5">+$0.00</div>
+                <div id="tp-2r-pts" class="text-[10px] font-mono font-semibold text-[#6B567C] mt-0.5 tabular-nums">+34.0 giá</div>
+                <div id="tp-2r-price" class="hidden text-[10px] font-mono font-bold text-[#2D1B3D] mt-0.5 tabular-nums"></div>
+              </div>
+              <div class="p-2.5 rounded-2xl bg-[#CFF1EF] border border-[#b8e6e3] text-center">
+                <div class="text-[11px] font-extrabold text-[#2D1B3D]">3R</div>
+                <div id="tp-3r-usd" class="text-sm font-mono font-bold text-[#2D1B3D] tabular-nums mt-0.5">+$0.00</div>
+                <div id="tp-3r-pts" class="text-[10px] font-mono font-semibold text-[#6B567C] mt-0.5 tabular-nums">+51.0 giá</div>
+                <div id="tp-3r-price" class="hidden text-[10px] font-mono font-bold text-[#2D1B3D] mt-0.5 tabular-nums"></div>
+              </div>
+              <div class="p-2.5 rounded-2xl bg-[#CFF1EF] border border-[#b8e6e3] text-center">
+                <div class="text-[11px] font-extrabold text-[#2D1B3D]">4R</div>
+                <div id="tp-4r-usd" class="text-sm font-mono font-bold text-[#2D1B3D] tabular-nums mt-0.5">+$0.00</div>
+                <div id="tp-4r-pts" class="text-[10px] font-mono font-semibold text-[#6B567C] mt-0.5 tabular-nums">+68.0 giá</div>
+                <div id="tp-4r-price" class="hidden text-[10px] font-mono font-bold text-[#2D1B3D] mt-0.5 tabular-nums"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Quản lý phiên (Session Guardrail) đồng bộ Nhật ký hôm nay -->
+        <section class="rounded-3xl bg-[#FFFFFF]/95 backdrop-blur-sm border border-[#FBCFFC] p-4 sm:p-5 shadow-soft">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center gap-2">
+              <span id="session-status-dot" class="w-2.5 h-2.5 rounded-full bg-[#48b8b0]"></span>
+              <h2 class="text-sm font-bold text-[#2D1B3D]">Quản lý phiên hôm nay</h2>
+            </div>
+            <span class="text-[11px] font-semibold text-[#6B567C]">Đồng bộ từ Nhật ký</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 mb-3">
+            <div class="p-2.5 rounded-2xl bg-[#FDF7FE] border border-[#FBCFFC]">
+              <label class="block text-[10px] font-semibold text-[#6B567C] mb-1">Giới hạn phiên cá nhân (%)</label>
+              <div class="flex items-center justify-between gap-1">
+                <input id="session-limit-pct" type="number" step="0.25" min="0.25" max="5" class="w-full bg-transparent text-sm font-mono font-bold text-[#2D1B3D] focus:outline-none" />
+                <span class="text-xs text-[#6B567C] font-mono font-bold">%</span>
+              </div>
+            </div>
+            <div class="p-2.5 rounded-2xl bg-[#CFF1EF]/55 border border-[#CFF1EF]">
+              <div class="text-[10px] font-semibold text-[#6B567C] mb-1">Daily Loss 5% (The5ers)</div>
+              <div id="the5ers-daily-usd" class="text-sm font-mono font-bold text-[#2D1B3D] tabular-nums">$250.00</div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="text-[#6B567C]">Lỗ hôm nay: <strong id="session-loss-usd" class="font-mono text-[#2D1B3D]">$0.00</strong></span>
+              <span class="text-[#6B567C]">PnL hôm nay: <strong id="session-pnl-usd" class="font-mono text-[#2D1B3D]">$0.00</strong></span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-[#FDF2FE] overflow-hidden border border-[#FBCFFC]">
+              <div id="session-progress-bar" class="h-full bg-[#CFF1EF] transition-all duration-300" style="width: 0%"></div>
+            </div>
+            <div class="flex justify-between text-[10px] text-[#6B567C] mt-1 font-mono">
+              <span>Hạn mức phiên: <span id="session-limit-usd">$75.00</span></span>
+              <span>Số lệnh hôm nay: <strong id="session-today-count" class="text-[#2D1B3D]">0</strong></span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-quick-loss" type="button" class="py-2 px-3 rounded-xl bg-[#BE79DF] hover:bg-[#A65EC9] text-[#FFFFFF] text-xs font-bold transition-all shadow-sm cursor-pointer">
+              − Ghi nhanh Thua (-1R)
+            </button>
+            <button id="btn-quick-win" type="button" class="py-2 px-3 rounded-xl bg-[#CFF1EF] hover:bg-[#b8e6e3] text-[#2D1B3D] border border-[#b2e4e1] text-xs font-bold transition-all cursor-pointer">
+              + Ghi nhanh Thắng (+2R)
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Cột trái: Nhập liệu tính Lot -->
+      <div class="order-2 lg:order-1 lg:col-span-7 space-y-4">
+        <!-- 1. Số dư & Chiều lệnh & Risk -->
+        <section class="rounded-3xl bg-[#FFFFFF]/95 backdrop-blur-sm border border-[#FBCFFC] p-4 sm:p-5 shadow-soft">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 mb-5">
+            <div class="sm:col-span-8">
+              <label for="input-balance" class="block text-xs font-bold uppercase tracking-wider text-[#6B567C] mb-2">
+                1. Số dư tài khoản (USD)
+              </label>
+              <div class="relative">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-[#BE79DF] font-mono font-bold text-lg">$</span>
+                <input id="input-balance" type="number" step="0.01" min="1" class="w-full pl-9 pr-4 py-3 rounded-2xl bg-[#FFFFFF] border-2 border-[#FBCFFC] text-xl font-mono font-bold text-[#2D1B3D] focus:outline-none focus:border-[#BE79DF] tabular-nums" />
+              </div>
+            </div>
+            <div class="sm:col-span-4">
+              <span class="block text-xs font-bold uppercase tracking-wider text-[#6B567C] mb-2">Chiều lệnh</span>
+              <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#FDF2FE] border border-[#FBCFFC] h-[52px]">
+                <button id="btn-calc-buy" type="button" class="rounded-xl text-xs font-extrabold transition-all cursor-pointer bg-[#BE79DF] text-[#FFFFFF]">BUY</button>
+                <button id="btn-calc-sell" type="button" class="rounded-xl text-xs font-extrabold transition-all cursor-pointer text-[#6B567C] hover:text-[#2D1B3D]">SELL</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mức Risk -->
+          <div class="flex items-center justify-between mb-2.5">
+            <label for="input-risk" class="text-xs font-bold uppercase tracking-wider text-[#6B567C]">
+              2. Mức rủi ro mỗi lệnh (Risk)
+            </label>
+            <div class="inline-flex p-1 rounded-xl bg-[#FDF2FE] border border-[#FBCFFC]">
+              <button id="btn-risk-pct" type="button" class="px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer bg-[#BE79DF] text-[#FFFFFF]">%</button>
+              <button id="btn-risk-usd" type="button" class="px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer text-[#6B567C] hover:text-[#2D1B3D]">$ USD</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+            <div class="sm:col-span-4 relative">
+              <input id="input-risk" type="number" step="0.05" min="0.01" class="w-full pl-4 pr-9 py-3 rounded-2xl bg-[#FFFFFF] border-2 border-[#FBCFFC] text-lg font-mono font-bold text-[#2D1B3D] focus:outline-none focus:border-[#BE79DF] tabular-nums" />
+              <span id="risk-unit-suffix" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-[#BE79DF] font-mono font-bold">%</span>
+            </div>
+            <div id="risk-presets" class="sm:col-span-8 grid grid-cols-4 gap-1.5"></div>
+          </div>
+
+          <div class="mt-3 flex items-center justify-between text-xs text-[#6B567C]">
+            <span>Số tiền rủi ro mục tiêu:</span>
+            <span id="risk-equivalent" class="font-mono font-bold text-[#2D1B3D] tabular-nums">$0.00 (0.00%)</span>
+          </div>
+        </section>
+
+        <!-- 2. Stop Loss & Cộng bù Spread -->
+        <section class="rounded-3xl bg-[#FFFFFF]/95 backdrop-blur-sm border border-[#FBCFFC] p-4 sm:p-5 shadow-soft">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#6B567C]">3. Stop Loss (Điểm giá)</span>
+            <div class="inline-flex p-1 rounded-xl bg-[#FDF2FE] border border-[#FBCFFC]">
+              <button id="tab-sl-quick" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer bg-[#BE79DF] text-[#FFFFFF]">Khoảng cách SL</button>
+              <button id="tab-sl-price" type="button" class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer text-[#6B567C] hover:text-[#2D1B3D]">Entry &amp; SL</button>
+            </div>
+          </div>
+
+          <!-- Mode 1: Nhập khoảng cách SL -->
+          <div id="panel-sl-quick">
+            <div class="relative">
+              <input id="input-sl-points" type="number" step="0.5" min="0.1" placeholder="VD: 15" class="w-full pl-4 pr-24 py-3.5 rounded-2xl bg-[#FFFFFF] border-2 border-[#BE79DF]/60 text-2xl font-mono font-bold text-[#2D1B3D] focus:outline-none focus:border-[#BE79DF] tabular-nums" />
+              <span class="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-[#6B567C]">điểm giá</span>
+            </div>
+            <div class="mt-3 flex flex-wrap items-center gap-1.5">
+              <button type="button" data-sl-set="10" class="sl-chip px-3 py-1.5 rounded-xl bg-[#FFFFFF] hover:bg-[#FBCFFC]/45 border border-[#FBCFFC] text-xs font-mono font-semibold text-[#2D1B3D] cursor-pointer">10</button>
+              <button type="button" data-sl-set="15" class="sl-chip px-3 py-1.5 rounded-xl bg-[#FFFFFF] hover:bg-[#FBCFFC]/45 border border-[#FBCFFC] text-xs font-mono font-semibold text-[#2D1B3D] cursor-pointer">15</button>
+              <button type="button" data-sl-set="20" class="sl-chip px-3 py-1.5 rounded-xl bg-[#FFFFFF] hover:bg-[#FBCFFC]/45 border border-[#FBCFFC] text-xs font-mono font-semibold text-[#2D1B3D] cursor-pointer">20</button>
+              <button type="button" data-sl-set="30" class="sl-chip px-3 py-1.5 rounded-xl bg-[#FFFFFF] hover:bg-[#FBCFFC]/45 border border-[#FBCFFC] text-xs font-mono font-semibold text-[#2D1B3D] cursor-pointer">30</button>
+              <button type="button" data-sl-set="50" class="sl-chip px-3 py-1.5 rounded-xl bg-[#FFFFFF] hover:bg-[#FBCFFC]/45 border border-[#FBCFFC] text-xs font-mono font-semibold text-[#2D1B3D] cursor-pointer">50</button>
+              <span class="mx-1 text-[#FBCFFC]">|</span>
+              <button type="button" data-sl-delta="-5" class="sl-delta px-2.5 py-1.5 rounded-xl bg-[#FDF2FE] hover:bg-[#FBCFFC]/60 text-xs font-mono font-bold text-[#6B567C] cursor-pointer">-5</button>
+              <button type="button" data-sl-delta="5" class="sl-delta px-2.5 py-1.5 rounded-xl bg-[#CFF1EF] hover:bg-[#b8e6e3] text-xs font-mono font-bold text-[#2D1B3D] cursor-pointer">+5</button>
+              <button type="button" data-sl-delta="10" class="sl-delta px-2.5 py-1.5 rounded-xl bg-[#CFF1EF] hover:bg-[#b8e6e3] text-xs font-mono font-bold text-[#2D1B3D] cursor-pointer">+10</button>
+            </div>
+          </div>
+
+          <!-- Mode 2: Entry & SL -->
+          <div id="panel-sl-price" class="hidden space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-[#6B567C] mb-1">Giá vào lệnh (Entry)</label>
+                <input id="input-entry-price" type="number" step="0.01" class="w-full px-3.5 py-3 rounded-2xl bg-[#FFFFFF] border-2 border-[#FBCFFC] text-base font-mono font-bold text-[#2D1B3D] focus:outline-none focus:border-[#BE79DF] tabular-nums" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-[#6B567C] mb-1">Giá dừng lỗ (Stop Loss)</label>
+                <input id="input-sl-price" type="number" step="0.01" class="w-full px-3.5 py-3 rounded-2xl bg-[#FFFFFF] border-2 border-[#FBCFFC] text-base font-mono font-bold text-[#2D1B3D] focus:outline-none focus:border-[#BE79DF] tabular-nums" />
+              </div>
+            </div>
+            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-[#CFF1EF]/60 border border-[#CFF1EF] text-xs">
+              <span class="font-semibold text-[#6B567C]">Khoảng cách |Entry − SL|:</span>
+              <span id="computed-price-distance" class="font-mono font-bold text-[#2D1B3D] tabular-nums">15.00 điểm giá</span>
+            </div>
+          </div>
+
+          <!-- Cộng bù Spread -->
+          <div class="mt-4 pt-4 border-t border-[#FBCFFC]/80 flex flex-wrap items-center justify-between gap-3">
+            <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+              <input id="toggle-spread" type="checkbox" class="sr-only peer" />
+              <div class="relative w-11 h-6 bg-[#FBCFFC]/70 rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[#FFFFFF] after:rounded-full after:h-5 after:w-5 after:shadow-sm after:transition-all peer-checked:bg-[#BE79DF]"></div>
+              <div>
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs sm:text-sm font-bold text-[#2D1B3D]">Cộng bù Spread / Trượt giá</span>
+                  <span class="px-2 py-0.5 rounded-full bg-[#CFF1EF] text-[10px] font-bold text-[#2D1B3D]">Khuyên dùng</span>
+                </div>
+                <p class="text-[11px] text-[#6B567C]">Cộng thêm vào SL trước khi chia Lot</p>
+              </div>
+            </label>
+
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-[#6B567C]">+</span>
+              <input id="input-spread-buffer" type="number" step="0.1" min="0" class="w-20 px-2.5 py-1.5 rounded-xl bg-[#CFF1EF]/55 border border-[#b2e4e1] text-sm font-mono font-bold text-[#2D1B3D] text-center focus:outline-none focus:border-[#BE79DF] tabular-nums" />
+              <span class="text-xs font-semibold text-[#6B567C]">giá</span>
+            </div>
+          </div>
+        </section>
+
+        <p class="text-[11px] text-[#6B567C] px-1">
+          Mẹo: Gõ khoảng cách SL rồi nhấn <kbd class="px-1.5 py-0.5 rounded-lg bg-[#FFFFFF] border border-[#FBCFFC] font-mono font-bold text-[#2D1B3D]">Enter</kbd> để sao chép ngay số Lot dán vào MT5.
+        </p>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: NHẬT KÝ GIAO DỊCH (ATAS X - Orderflow & Volume Profile)        -->
+    <!-- ===================================================================== -->
+    <div id="view-journal" class="hidden space-y-5">
+      <!-- Form Ghi lệnh nhanh (Quick Logger) -->
+      <section class="rounded-3xl bg-[#FFFFFF]/95 backdrop-blur-sm border border-[#FBCFFC] p-4 sm:p-5 shadow-soft">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex items-center gap-2">
+            <h2 id="logger-title" class="text-sm sm:text-base font-extrabold text-[#2D1B3D]">Ghi lệnh nhanh ATAS X</h2>
+            <span id="logger-edit-badge" class="hidden px-2.5 py-0.5 rounded-full bg-[#BE79DF] text-[#FFFFFF] text-[11px] font-bold">Đang sửa lệnh</span>
+          </div>
+          <button id="btn-cancel-edit" type="button" class="hidden text-xs font-bold text-[#6B567C] hover:text-[#BE79DF] cursor-pointer">Hủy chỉnh sửa</button>
+        </div>
+
+        <!-- Dòng 1: Thông số lệnh -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5 mb-4">
+          <div class="col-span-2 sm:col-span-2 lg:col-span-2">
+            <label class="block text-[11px] font-semibold text-[#6B567C] mb-1">Ngày &amp; Giờ</label>
+            <input id="j-datetime" type="datetime-local" class="w-full px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#FBCFFC] text-xs font-mono font-semibold text-[#2D1B3D] focus:outline-none focus:border-[#BE79DF]" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[#6B567C] mb-1">Chiều lệnh</label>
+            <div class="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#FDF2FE] border border-[#FBCFFC]">
+              <button type="button" data-j-dir="BUY" class="j-dir-btn py-1 rounded-lg text-xs font-bold cursor-pointer bg-[#BE79DF] text-[#FFFFFF]">BUY</button>
+              <button type="button" data-j-dir="SELL" class="j-dir-btn py-1 rounded-lg text-xs font-bold cursor-pointer text-[#6B567C]">SELL</button>
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[#6B567C] mb-1">SL (điểm)</label>
+            <input id="j-sl" type="number" step="0.1" min="0.1" class="w-full px-2.5 py-2 rounded-xl bg-[#FFFFFF] border border-[#FBCFFC] text-xs font-mono font-bold text-[#2D1B3D] focus:outline-none focus:border-[#BE79DF] tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[#6B567C] mb-1">Số Lot</label>
+            <input id="j-lot" type="number" step="0.01" min="0.01" class="w-full px-2.5 py-2 rounded-xl bg-[#FFFFFF] border border-[#FBCFFC] text-xs font-mono font-bold text-[#2D1B3D] focus:outline-none focus:border-[#BE79DF] tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[#6B567C] mb-1">Risk ($)</label>
+            <input id="j-risk" type="number" step="0.01" min="0.1" class="w-full px-2.5 py-2 rounded-xl bg-[#FFFFFF] border border-[#FBCFFC] text-xs font-mono font-bold text-[#2D1B3D] focus:outline-none focus:border-[#BE79DF] tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-[#6B567C] mb-1">Số R thực tế</label>
+            <input id="j-r" type="number" step="0.1" placeholder="vd: 2.5" class="w-full px-2.5 py-2 rounded-xl bg-[#CFF1EF]/50 border border-[#b2e4e1] text-xs font-mono font-bold text-[#2D1B3D] focus:outline-none focus:border-[#BE79DF] tabular-nums" />
+          </div>
+        </div>
+
+        <!-- Kết quả lệnh -->
+        <div class="flex flex-wrap items-center gap-2 mb-4 pb-4 border-b border-[#FBCFFC]/70">
+          <span class="text-[11px] font-bold text-[#6B567C] uppercase mr-1">Kết quả:</span>
+          <div id="j-result-chips" class="flex flex-wrap gap-1.5"></div>
+          <span id="j-pnl-preview" class="ml-auto text-xs font-mono font-bold px-2.5 py-1 rounded-xl bg-[#CFF1EF] text-[#2D1B3D] tabular-nums">PnL: $0.00</span>
+        </div>
+
+        <!-- Dòng 2: Bối cảnh Volume Profile -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4 pb-4 border-b border-[#FBCFFC]/70">
+          <div>
+            <div class="text-[11px] font-bold uppercase text-[#6B567C] mb-1.5">Trạng thái thị trường</div>
+            <div id="j-state-chips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div>
+            <div class="text-[11px] font-bold uppercase text-[#6B567C] mb-1.5">Vùng giá (Volume Profile POI)</div>
+            <div id="j-poi-chips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div>
+            <div class="text-[11px] font-bold uppercase text-[#6B567C] mb-1.5">Loại Setup</div>
+            <div id="j-setup-chips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </div>
+
+        <!-- Dòng 3: Tín hiệu Orderflow ATAS X (chọn nhiều) -->
+        <div class="mb-4 pb-4 border-b border-[#FBCFFC]/70">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-bold uppercase text-[#6B567C]">Tín hiệu Orderflow ATAS X (Chọn nhiều)</span>
+          </div>
+          <div id="j-of-chips" class="flex flex-wrap gap-1.5"></div>
+        </div>
+
+        <!-- Dòng 4: Hạng, Kỷ luật, Link ảnh & Ghi chú -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-end">
+          <div class="lg:col-span-3">
+            <div class="text-[11px] font-bold uppercase text-[#6B567C] mb-1.5">Hạng Setup</div>
+            <div id="j-grade-chips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div class="lg:col-span-5">
+            <div class="text-[11px] font-bold uppercase text-[#6B567C] mb-1.5">Kỷ luật thực thi</div>
+            <div id="j-discipline-chips" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div class="lg:col-span-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-[#6B567C] mb-1">Link ảnh ATAS X</label>
+              <input id="j-image" type="url" placeholder="https://..." class="w-full px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#FBCFFC] text-xs text-[#2D1B3D] focus:outline-none focus:border-[#BE79DF]" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-[#6B567C] mb-1">Ghi chú ngắn</label>
+              <input id="j-note" type="text" placeholder="VD: Hấp thụ mạnh tại VAL..." class="w-full px-3 py-2 rounded-xl bg-[#FFFFFF] border border-[#FBCFFC] text-xs text-[#2D1B3D] focus:outline-none focus:border-[#BE79DF]" />
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4 flex justify-end">
+          <button id="btn-save-journal" type="button" class="px-6 py-3 rounded-2xl bg-[#BE79DF] hover:bg-[#A65EC9] text-[#FFFFFF] text-sm font-bold shadow-btn transition-all cursor-pointer">
+            Lưu vào Nhật ký
+          </button>
+        </div>
+      </section>
+
+      <!-- Thanh Bộ lọc thông minh (Filter Bar) -->
+      <section class="rounded-3xl bg-[#FFFFFF]/95 backdrop-blur-sm border border-[#FBCFFC] p-4 shadow-soft space-y-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="f-result" class="px-3 py-2 rounded-xl bg-[#FDF2FE] border border-[#FBCFFC] text-xs font-bold text-[#2D1B3D] focus:outline-none focus:border-[#BE79DF]">
+            <option value="ALL">Kết quả: Tất cả</option>
+            <option value="Win">Win</option>
+            <option value="Loss">Loss</option>
+            <option value="BE">BE</option>
+            <option value="Đang mở">Đang mở</option>
+          </select>
+          <select id="f-grade" class="px-3 py-2 rounded-xl bg-[#FDF2FE] border border-[#FBCFFC] text-xs font-bold text-[#2D1B3D] focus:outline-none focus:border-[#BE79DF]">
+            <option value="ALL">Hạng: Tất cả</option>
+            <option value="A+">Hạng A+</option>
+            <option value="B">Hạng B</option>
+            <option value="C">Hạng C</option>
+          </select>
+          <select id="f-poi" class="px-3 py-2 rounded-xl bg-[#FDF2FE] border border-[#FBCFFC] text-xs font-bold text-[#2D1B3D] focus:outline-none focus:border-[#BE79DF]">
+            <option value="ALL">POI: Tất cả</option>
+          </select>
+          <select id="f-of" class="px-3 py-2 rounded-xl bg-[#FDF2FE] border border-[#FBCFFC] text-xs font-bold text-[#2D1B3D] focus:outline-none focus:border-[#BE79DF]">
+            <option value="ALL">Orderflow: Tất cả</option>
+          </select>
+          <select id="f-dir" class="px-3 py-2 rounded-xl bg-[#FDF2FE] border border-[#FBCFFC] text-xs font-bold text-[#2D1B3D] focus:outline-none focus:border-[#BE79DF]">
+            <option value="ALL">Chiều: Tất cả</option>
+            <option value="BUY">BUY</option>
+            <option value="SELL">SELL</option>
+          </select>
+
+          <label class="inline-flex items-center gap-2 ml-auto cursor-pointer select-none px-3 py-1.5 rounded-xl bg-[#CFF1EF]/60 border border-[#b2e4e1]">
+            <input id="f-only-disciplined" type="checkbox" class="sr-only peer" />
+            <div class="relative w-9 h-5 bg-[#FBCFFC] rounded-full peer peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-[#FFFFFF] after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#BE79DF]"></div>
+            <span class="text-xs font-bold text-[#2D1B3D]">Chỉ lệnh đúng kỷ luật</span>
+          </label>
+        </div>
+
+        <!-- Dải Tổng hợp trực tiếp theo Bộ lọc (Live Filtered Summary Strip) -->
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-2.5 pt-2">
+          <div class="col-span-2 lg:col-span-2 p-3.5 rounded-2xl bg-[#CFF1EF] border border-[#b2e4e1] flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-[#2D1B3D]">Số Lot Trung Bình</div>
+              <div class="flex items-baseline gap-1.5 mt-0.5">
+                <span id="sum-avg-lot" class="text-3xl font-mono font-extrabold text-[#2D1B3D] tabular-nums">0.00</span>
+                <span class="text-xs font-bold text-[#6B567C]">Lot</span>
+              </div>
+            </div>
+            <button id="btn-copy-avg-lot" type="button" class="px-3.5 py-2.5 rounded-xl bg-[#BE79DF] hover:bg-[#A65EC9] text-[#FFFFFF] text-xs font-bold shadow-sm cursor-pointer shrink-0">
+              Copy Fixed Lot
+            </button>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-[#FDF7FE] border border-[#FBCFFC]">
+            <div class="text-[10px] font-bold uppercase text-[#6B567C]">Số lệnh đã lọc</div>
+            <div id="sum-count" class="text-xl font-mono font-extrabold text-[#2D1B3D] mt-1 tabular-nums">0</div>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-[#FDF7FE] border border-[#FBCFFC]">
+            <div class="text-[10px] font-bold uppercase text-[#6B567C]">Median Lot / SL TB</div>
+            <div class="text-sm font-mono font-bold text-[#2D1B3D] mt-1.5 tabular-nums">
+              <span id="sum-median-lot">0.00</span> Lot • <span id="sum-avg-sl">0.0</span> giá
+            </div>
+          </div>
+
+          <div class="p-3 rounded-2xl bg-[#FDF7FE] border border-[#FBCFFC]">
+            <div class="text-[10px] font-bold uppercase text-[#6B567C]">Winrate / Tổng R</div>
+            <div class="text-sm font-mono font-bold text-[#2D1B3D] mt-1.5 tabular-nums">
+              <span id="sum-winrate">0%</span> • <span id="sum-total-r">0.0R</span> (<span id="sum-total-pnl">$0</span>)
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Thanh công cụ dữ liệu an toàn -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-export-csv" type="button" class="px-3.5 py-2 rounded-xl bg-[#FFFFFF] hover:bg-[#CFF1EF] border border-[#FBCFFC] text-xs font-bold text-[#2D1B3D] cursor-pointer transition-colors">
+            Xuất CSV (Excel)
+          </button>
+          <button id="btn-export-json" type="button" class="px-3.5 py-2 rounded-xl bg-[#FFFFFF] hover:bg-[#CFF1EF] border border-[#FBCFFC] text-xs font-bold text-[#2D1B3D] cursor-pointer transition-colors">
+            Sao lưu JSON
+          </button>
+          <label class="px-3.5 py-2 rounded-xl bg-[#FFFFFF] hover:bg-[#CFF1EF] border border-[#FBCFFC] text-xs font-bold text-[#2D1B3D] cursor-pointer transition-colors">
+            <span>Nhập JSON</span>
+            <input id="input-import-json" type="file" accept=".json" class="hidden" />
+          </label>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-load-demo" type="button" class="px-3.5 py-2 rounded-xl bg-[#CFF1EF] hover:bg-[#b8e6e3] border border-[#b2e4e1] text-xs font-bold text-[#2D1B3D] cursor-pointer transition-colors">
+            + Nạp 10 lệnh mẫu (Demo)
+          </button>
+          <button id="btn-clear-all" type="button" class="px-3.5 py-2 rounded-xl bg-[#FDF2FE] hover:bg-[#FBCFFC] border border-[#FBCFFC] text-xs font-bold text-[#6B567C] hover:text-[#2D1B3D] cursor-pointer transition-colors">
+            Xóa tất cả
+          </button>
+        </div>
+      </div>
+
+      <!-- Bảng danh sách lệnh -->
+      <section class="rounded-3xl bg-[#FFFFFF]/95 backdrop-blur-sm border border-[#FBCFFC] shadow-soft overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#FDF2FE] border-b border-[#FBCFFC] text-[11px] font-bold uppercase text-[#6B567C]">
+                <th class="py-3 px-3">Ngày giờ</th>
+                <th class="py-3 px-3">Chiều / SL / Lot</th>
+                <th class="py-3 px-3">Volume Profile &amp; Orderflow</th>
+                <th class="py-3 px-3">Hạng &amp; Kỷ luật</th>
+                <th class="py-3 px-3">Kết quả / PnL</th>
+                <th class="py-3 px-3 text-right">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="journal-table-body" class="divide-y divide-[#FBCFFC]/60 text-xs"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: THỐNG KÊ & GỢI Ý FIXED LOT                                     -->
+    <!-- ===================================================================== -->
+    <div id="view-stats" class="hidden space-y-5">
+      <!-- Hero Card: Fixed Lot Finder -->
+      <section class="rounded-3xl bg-gradient-to-br from-[#CFF1EF]/85 via-[#FFFFFF] to-[#FBCFFC]/55 border border-[#FBCFFC] p-5 sm:p-6 shadow-soft">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+          <div>
+            <span class="px-2.5 py-0.5 rounded-full bg-[#BE79DF] text-[#FFFFFF] text-[10px] font-bold uppercase tracking-wider">Fixed Lot Finder</span>
+            <h2 class="text-lg sm:text-xl font-extrabold text-[#2D1B3D] mt-1">Phân tích Đánh Cố Định Lot</h2>
+            <p class="text-xs text-[#6B567C]">Tự động trích xuất mức Lot tối ưu từ lịch sử giao dịch NAS100 của bạn.</p>
+          </div>
+          <!-- Nút gạt lọc nhanh -->
+          <div class="inline-flex p-1 rounded-2xl bg-[#FFFFFF] border border-[#FBCFFC]">
+            <button id="btn-stats-all" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer bg-[#BE79DF] text-[#FFFFFF]">Tất cả lệnh</button>
+            <button id="btn-stats-aplus" type="button" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-[#6B567C] hover:text-[#2D1B3D]">Chỉ A+ &amp; Đúng kỷ luật</button>
+          </div>
+        </div>
+
+        <!-- 4 Chỉ số cốt lõi -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-5">
+          <div class="p-4 rounded-2xl bg-[#FFFFFF]/95 border border-[#FBCFFC]">
+            <div class="text-[11px] font-bold text-[#6B567C] uppercase">Số Lot Trung Bình (Mean)</div>
+            <div id="st-mean-lot" class="text-2xl sm:text-3xl font-mono font-extrabold text-[#2D1B3D] mt-1 tabular-nums">0.00</div>
+            <div class="text-[11px] text-[#6B567C] mt-0.5">Trung bình cộng các lệnh</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#FFFFFF]/95 border border-[#FBCFFC]">
+            <div class="text-[11px] font-bold text-[#6B567C] uppercase">Số Lot Trung Vị (Median)</div>
+            <div id="st-median-lot" class="text-2xl sm:text-3xl font-mono font-extrabold text-[#2D1B3D] mt-1 tabular-nums">0.00</div>
+            <div class="text-[11px] text-[#6B567C] mt-0.5">Ít bị nhiễu bởi lệnh ngoại lai</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#FFFFFF]/95 border border-[#FBCFFC]">
+            <div class="text-[11px] font-bold text-[#6B567C] uppercase">SL Trung Bình &amp; Khoảng SL</div>
+            <div id="st-avg-sl" class="text-2xl sm:text-3xl font-mono font-extrabold text-[#2D1B3D] mt-1 tabular-nums">0.0</div>
+            <div id="st-sl-range" class="text-[11px] font-mono text-[#6B567C] mt-0.5">Min 0 • P75 0 • Max 0</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#CFF1EF] border-2 border-[#BE79DF]/50">
+            <div class="text-[11px] font-extrabold text-[#2D1B3D] uppercase">Fixed Lot An Toàn Gợi Ý</div>
+            <div class="flex items-center justify-between mt-1">
+              <span id="st-safe-lot" class="text-2xl sm:text-3xl font-mono font-extrabold text-[#2D1B3D] tabular-nums">0.00</span>
+              <button id="btn-copy-safe-lot" type="button" class="px-2.5 py-1.5 rounded-xl bg-[#BE79DF] hover:bg-[#A65EC9] text-[#FFFFFF] text-[11px] font-bold cursor-pointer">Copy</button>
+            </div>
+            <div class="text-[11px] text-[#2D1B3D]/80 mt-0.5">Tính theo mốc SL phân vị 75%</div>
+          </div>
+        </div>
+
+        <!-- Khung mô phỏng rủi ro khi dùng Fixed Lot -->
+        <div class="p-4 rounded-2xl bg-[#FFFFFF]/95 border border-[#FBCFFC]">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+            <div class="text-xs font-extrabold uppercase text-[#2D1B3D]">Mô phỏng rủi ro khi đánh Fixed Lot</div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold text-[#6B567C]">Thử đánh cố định:</span>
+              <input id="sim-fixed-lot" type="number" step="0.01" min="0.01" class="w-24 px-3 py-1.5 rounded-xl bg-[#FDF2FE] border-2 border-[#BE79DF] text-sm font-mono font-extrabold text-[#2D1B3D] text-center focus:outline-none tabular-nums" />
+              <span class="text-xs font-bold text-[#6B567C]">Lot</span>
+            </div>
+          </div>
+          <div id="sim-output" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-[#CFF1EF]/55 border border-[#CFF1EF]">
+              Với SL trung bình (<strong id="sim-avg-sl-val" class="font-mono">0</strong> giá): Lỗ dự kiến <strong id="sim-avg-loss" class="font-mono text-sm text-[#2D1B3D]">$0.00</strong>
+            </div>
+            <div class="p-3 rounded-xl bg-[#FDF7FE] border border-[#FBCFFC]">
+              Với SL rộng nhất lịch sử (<strong id="sim-max-sl-val" class="font-mono">0</strong> giá): Lỗ tối đa <strong id="sim-max-loss" class="font-mono text-sm text-[#2D1B3D]">$0.00</strong>
+              <span id="sim-safety-tag" class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#CFF1EF] text-[#2D1B3D]">An toàn The5ers</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Biểu đồ phân bố SL & Lot (HTML/CSS thuần) -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <section class="rounded-3xl bg-[#FFFFFF]/95 border border-[#FBCFFC] p-4 sm:p-5 shadow-soft">
+          <h3 class="text-sm font-extrabold text-[#2D1B3D] mb-3">Phân bố khoảng cách SL (điểm giá)</h3>
+          <div id="chart-sl-dist" class="space-y-2.5 text-xs"></div>
+        </section>
+        <section class="rounded-3xl bg-[#FFFFFF]/95 border border-[#FBCFFC] p-4 sm:p-5 shadow-soft">
+          <h3 class="text-sm font-extrabold text-[#2D1B3D] mb-3">Phân bố khối lượng Lot</h3>
+          <div id="chart-lot-dist" class="space-y-2.5 text-xs"></div>
+        </section>
+      </div>
+
+      <!-- Hiệu suất theo Volume Profile POI & Orderflow ATAS X -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <section class="rounded-3xl bg-[#FFFFFF]/95 border border-[#FBCFFC] p-4 sm:p-5 shadow-soft overflow-x-auto">
+          <h3 class="text-sm font-extrabold text-[#2D1B3D] mb-3">Hiệu suất theo Vùng giá (Volume Profile POI)</h3>
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-[#FBCFFC] text-[10px] uppercase text-[#6B567C]">
+                <th class="py-2 pr-2">POI</th>
+                <th class="py-2 px-2 text-center">Lệnh</th>
+                <th class="py-2 px-2 text-center">Winrate</th>
+                <th class="py-2 px-2 text-center">Tổng R</th>
+                <th class="py-2 px-2 text-center">SL TB</th>
+                <th class="py-2 pl-2 text-right">Lot TB</th>
+              </tr>
+            </thead>
+            <tbody id="table-stats-poi" class="divide-y divide-[#FBCFFC]/50 font-mono"></tbody>
+          </table>
+        </section>
+
+        <section class="rounded-3xl bg-[#FFFFFF]/95 border border-[#FBCFFC] p-4 sm:p-5 shadow-soft overflow-x-auto">
+          <h3 class="text-sm font-extrabold text-[#2D1B3D] mb-3">Hiệu suất theo Tín hiệu Orderflow (ATAS X)</h3>
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-[#FBCFFC] text-[10px] uppercase text-[#6B567C]">
+                <th class="py-2 pr-2">Orderflow</th>
+                <th class="py-2 px-2 text-center">Lệnh</th>
+                <th class="py-2 px-2 text-center">Winrate</th>
+                <th class="py-2 px-2 text-center">Tổng R</th>
+                <th class="py-2 px-2 text-center">SL TB</th>
+                <th class="py-2 pl-2 text-right">Lot TB</th>
+              </tr>
+            </thead>
+            <tbody id="table-stats-of" class="divide-y divide-[#FBCFFC]/50 font-mono"></tbody>
+          </table>
+        </section>
+      </div>
+
+      <!-- So sánh Kỷ luật (Hạng A+ vs B vs C) -->
+      <section class="rounded-3xl bg-[#FFFFFF]/95 border border-[#FBCFFC] p-4 sm:p-5 shadow-soft">
+        <h3 class="text-sm font-extrabold text-[#2D1B3D] mb-3">So sánh Kỷ luật: Hạng A+ vs B vs C</h3>
+        <div id="stats-grade-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * NAS100 LOT & NHẬT KÝ ATAS X (THE5ERS)
+     * Ứng dụng 3 Tab hoàn chỉnh, lưu trữ tự động vào localStorage.
+     * =========================================================================
+     */
+
+    const STORAGE_KEY = 'the5ers_nas100_atasx_app_v1';
+
+    const OPTIONS = {
+      results: ['Đang mở', 'Win', 'Loss', 'BE'],
+      states: ['Balanced (Đi ngang)', 'Imbalanced (Xu hướng)'],
+      pois: ['VAH', 'VAL', 'POC', 'LVN', 'HVN', 'VWAP', 'Session H/L'],
+      setups: ['Failed Auction', 'Hồi về giá trị', 'Breakout & Retest', 'Tiếp diễn'],
+      orderflows: ['Absorption', 'Delta Divergence', 'Stacked Imbalance', 'Exhaustion', 'Trapped Traders', 'Big Trade'],
+      grades: ['A+', 'B', 'C'],
+      disciplines: ['Đúng kỷ luật', 'Vào sớm', 'SL quá chặt', 'Cắt non', 'Overtrade'],
+    };
+
+    const DEFAULT_DATA = {
+      settings: {
+        balance: 4524.40,
+        initialBalance: 5000,
+        contractSize: 1,
+        volumeStep: 0.01,
+        minVolume: 0.01,
+        maxVolume: 500,
+        defaultSpread: 2.0,
+        sessionLimitPct: 1.5,
+      },
+      calc: {
+        direction: 'BUY',
+        riskMode: 'pct', // 'pct' | 'usd'
+        riskValue: 0.5,
+        slMode: 'quick', // 'quick' | 'price'
+        slPoints: 15,
+        entryPrice: 26848.00,
+        slPrice: 26833.00,
+        spreadEnabled: true,
+        spreadBuffer: 2.0,
+      },
+      journal: [],
+    };
+
+    let appData = loadData();
+    let activeTab = 'calc';
+    let statsFilterMode = 'all'; // 'all' | 'aplus'
+    let editingTradeId = null;
+    let confirmCallback = null;
+    let toastTimer = null;
+
+    let lastCalc = { lot: 0, lotFormatted: '0.00', actualRiskUSD: 0, effectiveSL: 0, direction: 'BUY' };
+
+    // Trạng thái form Nhật ký hiện tại
+    let formState = {
+      direction: 'BUY',
+      result: 'Win',
+      state: 'Balanced (Đi ngang)',
+      poi: 'VAL',
+      setup: 'Failed Auction',
+      orderflows: ['Absorption'],
+      grade: 'A+',
+      discipline: 'Đúng kỷ luật',
+    };
+
+    // --- Load / Save ---
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
+        const parsed = JSON.parse(raw);
+        return {
+          settings: { ...DEFAULT_DATA.settings, ...(parsed.settings || {}) },
+          calc: { ...DEFAULT_DATA.calc, ...(parsed.calc || {}) },
+          journal: Array.isArray(parsed.journal) ? parsed.journal : [],
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (e) {}
+    }
+
+    // --- Helpers ---
+    function getDecimals(step) {
+      if (!step || step <= 0) return 2;
+      const s = step.toString();
+      if (s.includes('e-')) return parseInt(s.split('e-')[1], 10);
+      const p = s.split('.');
+      return p.length > 1 ? p[1].length : 0;
+    }
+
+    function formatUSD(v, showSign = false) {
+      const n = Number.isFinite(v) ? v : 0;
+      const sign = showSign ? (n > 0 ? '+' : n < 0 ? '-' : '') : n < 0 ? '-' : '';
+      return sign + '$' + Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getLocalDatetimeString(date = new Date()) {
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    }
+
+    function getTodayDatePrefix() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      t.classList.remove('opacity-0', 'translate-y-2');
+      t.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        t.classList.add('opacity-0', 'translate-y-2');
+        t.classList.remove('opacity-100', 'translate-y-0');
+      }, 1900);
+    }
+
+    function copyText(text, label = `Đã sao chép ${text} Lot`) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(label);
+      } catch (e) {
+        showToast('Không thể sao chép tự động');
+      }
+    }
+
+    function openConfirm(title, message, onOk) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      confirmCallback = onOk;
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    document.getElementById('btn-confirm-cancel').addEventListener('click', () => {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      confirmCallback = null;
+    });
+    document.getElementById('btn-confirm-ok').addEventListener('click', () => {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      if (typeof confirmCallback === 'function') confirmCallback();
+      confirmCallback = null;
+    });
+
+    // --- Math Stats Helpers ---
+    function calcMean(arr) {
+      if (!arr.length) return 0;
+      return arr.reduce((a, b) => a + b, 0) / arr.length;
+    }
+    function calcPercentile(arr, p) {
+      if (!arr.length) return 0;
+      const sorted = [...arr].sort((a, b) => a - b);
+      const idx = (sorted.length - 1) * p;
+      const lo = Math.floor(idx);
+      const hi = Math.ceil(idx);
+      if (lo === hi) return sorted[lo];
+      return sorted[lo] + (sorted[hi] - sorted[lo]) * (idx - lo);
+    }
+
+    // --- Navigation Tabs ---
+    function switchTab(tab) {
+      activeTab = tab;
+      ['calc', 'journal', 'stats'].forEach((t) => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`nav-tab-${t}`);
+        if (t === tab) {
+          btn.className = 'nav-tab py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 bg-[#BE79DF] text-[#FFFFFF] shadow-sm';
+        } else {
+          btn.className = 'nav-tab py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center justify-center gap-1.5 text-[#6B567C] hover:text-[#2D1B3D] hover:bg-[#FDF2FE]';
+        }
+      });
+      if (tab === 'journal') renderJournalTable();
+      if (tab === 'stats') renderStatsTab();
+    }
+
+    document.getElementById('nav-tab-calc').addEventListener('click', () => switchTab('calc'));
+    document.getElementById('nav-tab-journal').addEventListener('click', () => switchTab('journal'));
+    document.getElementById('nav-tab-stats').addEventListener('click', () => switchTab('stats'));
+
+    // =========================================================================
+    // TAB 1: TÍNH LOT & SESSION GUARDRAIL
+    // =========================================================================
+    function renderRiskPresets() {
+      const presets = appData.calc.riskMode === 'pct' ? [0.25, 0.5, 1, 1.5] : [12.5, 25, 50, 75];
+      const container = document.getElementById('risk-presets');
+      container.innerHTML = presets
+        .map((v) => {
+          const active = Math.abs(Number(appData.calc.riskValue) - v) < 1e-6;
+          const cls = active
+            ? 'bg-[#BE79DF] border-[#BE79DF] text-[#FFFFFF] shadow-sm'
+            : 'bg-[#FFFFFF] border-[#FBCFFC] text-[#2D1B3D] hover:bg-[#FBCFFC]/40';
+          return `<button type="button" data-rp="${v}" class="py-2.5 rounded-xl border text-xs font-mono font-bold transition-all cursor-pointer ${cls}">${appData.calc.riskMode === 'pct' ? v + '%' : '$' + v}</button>`;
+        })
+        .join('');
+      container.querySelectorAll('[data-rp]').forEach((b) => {
+        b.addEventListener('click', () => {
+          appData.calc.riskValue = parseFloat(b.dataset.rp);
+          document.getElementById('input-risk').value = appData.calc.riskValue;
+          saveData();
+          renderRiskPresets();
+          recalculate();
+        });
+      });
+    }
+
+    function recalculate() {
+      const s = appData.settings;
+      const c = appData.calc;
+      const balance = Math.max(0, parseFloat(s.balance) || 0);
+      const initialBal = Math.max(1, parseFloat(s.initialBalance) || 5000);
+      const contractSize = Math.max(0.0001, parseFloat(s.contractSize) || 1);
+      const step = Math.max(0.0001, parseFloat(s.volumeStep) || 0.01);
+      const minVol = Math.max(0.0001, parseFloat(s.minVolume) || 0.01);
+      const maxVol = Math.max(minVol, parseFloat(s.maxVolume) || 500);
+      const dec = getDecimals(step);
+
+      document.getElementById('header-spec-summary').textContent = `1 Lot = $${contractSize}/giá • Step ${step}`;
+
+      // Risk
+      const riskVal = Math.max(0, parseFloat(c.riskValue) || 0);
+      let riskUSD = c.riskMode === 'pct' ? (balance * riskVal) / 100 : riskVal;
+      let riskPct = balance > 0 ? (riskUSD / balance) * 100 : 0;
+      document.getElementById('risk-equivalent').textContent = `${formatUSD(riskUSD)} (${riskPct.toFixed(2)}%)`;
+
+      // SL & Direction
+      let baseSL = 0;
+      let dir = c.direction;
+      if (c.slMode === 'quick') {
+        baseSL = Math.max(0, parseFloat(c.slPoints) || 0);
+      } else {
+        const ep = parseFloat(c.entryPrice);
+        const sp = parseFloat(c.slPrice);
+        if (Number.isFinite(ep) && Number.isFinite(sp) && ep !== sp) {
+          baseSL = Math.abs(ep - sp);
+          dir = ep > sp ? 'BUY' : 'SELL';
+          c.direction = dir;
+        }
+        document.getElementById('computed-price-distance').textContent = `${baseSL.toFixed(2)} điểm giá`;
+      }
+
+      const dirBadge = document.getElementById('calc-dir-badge');
+      dirBadge.textContent = dir;
+      dirBadge.className = dir === 'BUY'
+        ? 'px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-[#CFF1EF] text-[#2D1B3D]'
+        : 'px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase bg-[#FBCFFC] text-[#2D1B3D]';
+
+      const spreadAdd = c.spreadEnabled ? Math.max(0, parseFloat(c.spreadBuffer) || 0) : 0;
+      const effectiveSL = baseSL > 0 ? baseSL + spreadAdd : 0;
+
+      document.getElementById('output-effective-sl').textContent = effectiveSL.toFixed(1);
+      document.getElementById('effective-sl-detail').textContent = c.spreadEnabled
+        ? `SL ${baseSL.toFixed(1)} + Spread ${spreadAdd.toFixed(1)}`
+        : `SL ${baseSL.toFixed(1)} giá`;
+
+      // Lot formula (floor)
+      let rawLot = 0;
+      let lot = 0;
+      if (effectiveSL > 0 && riskUSD > 0) {
+        rawLot = riskUSD / (effectiveSL * contractSize);
+        lot = Math.floor((rawLot + 1e-9) / step) * step;
+        lot = Math.max(0, Number(lot.toFixed(dec)));
+      }
+      const displayLot = Math.min(lot, maxVol);
+      const lotFormatted = displayLot.toFixed(dec);
+      const actualRiskUSD = displayLot * effectiveSL * contractSize;
+      const actualRiskPct = balance > 0 ? (actualRiskUSD / balance) * 100 : 0;
+
+      document.getElementById('output-lot').textContent = lotFormatted;
+      document.getElementById('output-actual-risk').textContent = formatUSD(actualRiskUSD);
+      document.getElementById('output-actual-risk-pct').textContent = `(${actualRiskPct.toFixed(2)}%)`;
+
+      // TP 2R / 3R / 4R
+      [2, 3, 4].forEach((r) => {
+        document.getElementById(`tp-${r}r-usd`).textContent = `+${formatUSD(actualRiskUSD * r)}`;
+        document.getElementById(`tp-${r}r-pts`).textContent = `+${(effectiveSL * r).toFixed(1)} giá`;
+        const priceEl = document.getElementById(`tp-${r}r-price`);
+        if (c.slMode === 'price' && baseSL > 0 && Number.isFinite(parseFloat(c.entryPrice))) {
+          const mult = dir === 'BUY' ? 1 : -1;
+          priceEl.textContent = `TP: ${(parseFloat(c.entryPrice) + mult * baseSL * r).toFixed(2)}`;
+          priceEl.classList.remove('hidden');
+        } else {
+          priceEl.classList.add('hidden');
+        }
+      });
+
+      // Alerts
+      const dailyLimit5 = initialBal * 0.05;
+      const alerts = [];
+      let danger = false;
+      if (baseSL <= 0) {
+        alerts.push('Vui lòng nhập khoảng cách SL lớn hơn 0.');
+        danger = true;
+      } else if (riskUSD > 0 && rawLot < minVol) {
+        alerts.push(`Lot tính ra (${rawLot.toFixed(3)}) nhỏ hơn mức tối thiểu ${minVol} của The5ers.`);
+        danger = true;
+      }
+      if (actualRiskUSD >= dailyLimit5) {
+        alerts.push(`CẢNH BÁO: Rủi ro lệnh chạm/vượt ngưỡng Daily Loss 5% (${formatUSD(dailyLimit5)})!`);
+        danger = true;
+      }
+
+      const alertBox = document.getElementById('alert-box');
+      const safeBadge = document.getElementById('safe-badge');
+      if (alerts.length) {
+        alertBox.innerHTML = alerts.map((a) => `<div>• ${a}</div>`).join('');
+        alertBox.className = 'mt-3 p-3 rounded-2xl text-xs font-semibold leading-relaxed border bg-[#FBCFFC]/65 border-[#BE79DF] text-[#2D1B3D] space-y-1';
+        safeBadge.textContent = 'Cảnh báo';
+        safeBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#BE79DF] text-[#FFFFFF]';
+      } else {
+        alertBox.classList.add('hidden');
+        safeBadge.textContent = 'An toàn';
+        safeBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#CFF1EF] text-[#2D1B3D]';
+      }
+
+      lastCalc = { lot: displayLot, lotFormatted, actualRiskUSD, effectiveSL, direction: dir };
+      renderSessionGuardrail();
+    }
+
+    function renderSessionGuardrail() {
+      const initialBal = Math.max(1, parseFloat(appData.settings.initialBalance) || 5000);
+      const limitPct = Math.max(0.1, parseFloat(appData.settings.sessionLimitPct) || 1.5);
+      const daily5 = initialBal * 0.05;
+      const sessionLimitUSD = (initialBal * limitPct) / 100;
+
+      const today = getTodayDatePrefix();
+      const todayTrades = appData.journal.filter((t) => (t.datetime || '').startsWith(today));
+      const todayLoss = todayTrades.filter((t) => t.pnl < 0).reduce((s, t) => s + Math.abs(t.pnl), 0);
+      const todayPnL = todayTrades.reduce((s, t) => s + (parseFloat(t.pnl) || 0), 0);
+      const ratio = sessionLimitUSD > 0 ? Math.min(100, (todayLoss / sessionLimitUSD) * 100) : 0;
+
+      document.getElementById('the5ers-daily-usd').textContent = formatUSD(daily5);
+      document.getElementById('session-limit-usd').textContent = formatUSD(sessionLimitUSD);
+      document.getElementById('session-loss-usd').textContent = formatUSD(todayLoss);
+      document.getElementById('session-pnl-usd').textContent = formatUSD(todayPnL, true);
+      document.getElementById('session-today-count').textContent = todayTrades.length;
+
+      const bar = document.getElementById('session-progress-bar');
+      const dot = document.getElementById('session-status-dot');
+      bar.style.width = `${ratio}%`;
+      if (ratio >= 100) {
+        bar.className = 'h-full bg-[#BE79DF] transition-all duration-300';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-[#BE79DF]';
+      } else if (ratio >= 70) {
+        bar.className = 'h-full bg-[#FBCFFC] transition-all duration-300';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-[#BE79DF]/70';
+      } else {
+        bar.className = 'h-full bg-[#CFF1EF] transition-all duration-300';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-[#48b8b0]';
+      }
+      document.getElementById('nav-journal-count').textContent = appData.journal.length;
+    }
+
+    function syncCalcUI() {
+      const s = appData.settings;
+      const c = appData.calc;
+      document.getElementById('spec-initial-balance').value = s.initialBalance;
+      document.getElementById('spec-contract-size').value = s.contractSize;
+      document.getElementById('spec-volume-step').value = s.volumeStep;
+      document.getElementById('spec-min-volume').value = s.minVolume;
+      document.getElementById('spec-max-volume').value = s.maxVolume;
+      document.getElementById('spec-default-spread').value = s.defaultSpread;
+      document.getElementById('session-limit-pct').value = s.sessionLimitPct;
+
+      document.getElementById('input-balance').value = s.balance;
+      document.getElementById('input-risk').value = c.riskValue;
+      document.getElementById('input-sl-points').value = c.slPoints;
+      document.getElementById('input-entry-price').value = c.entryPrice;
+      document.getElementById('input-sl-price').value = c.slPrice;
+      document.getElementById('toggle-spread').checked = c.spreadEnabled;
+      document.getElementById('input-spread-buffer').value = c.spreadBuffer;
+
+      // BUY/SELL buttons
+      document.getElementById('btn-calc-buy').className = c.direction === 'BUY'
+        ? 'rounded-xl text-xs font-extrabold transition-all cursor-pointer bg-[#BE79DF] text-[#FFFFFF]'
+        : 'rounded-xl text-xs font-extrabold transition-all cursor-pointer text-[#6B567C] hover:text-[#2D1B3D]';
+      document.getElementById('btn-calc-sell').className = c.direction === 'SELL'
+        ? 'rounded-xl text-xs font-extrabold transition-all cursor-pointer bg-[#BE79DF] text-[#FFFFFF]'
+        : 'rounded-xl text-xs font-extrabold transition-all cursor-pointer text-[#6B567C] hover:text-[#2D1B3D]';
+
+      // Risk Mode
+      document.getElementById('btn-risk-pct').className = c.riskMode === 'pct'
+        ? 'px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer bg-[#BE79DF] text-[#FFFFFF]'
+        : 'px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer text-[#6B567C] hover:text-[#2D1B3D]';
+      document.getElementById('btn-risk-usd').className = c.riskMode === 'usd'
+        ? 'px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer bg-[#BE79DF] text-[#FFFFFF]'
+        : 'px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer text-[#6B567C] hover:text-[#2D1B3D]';
+      document.getElementById('risk-unit-suffix').textContent = c.riskMode === 'pct' ? '%' : '$';
+
+      // SL Tabs
+      document.getElementById('tab-sl-quick').className = c.slMode === 'quick'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer bg-[#BE79DF] text-[#FFFFFF]'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer text-[#6B567C] hover:text-[#2D1B3D]';
+      document.getElementById('tab-sl-price').className = c.slMode === 'price'
+        ? 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer bg-[#BE79DF] text-[#FFFFFF]'
+        : 'px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer text-[#6B567C] hover:text-[#2D1B3D]';
+      document.getElementById('panel-sl-quick').classList.toggle('hidden', c.slMode !== 'quick');
+      document.getElementById('panel-sl-price').classList.toggle('hidden', c.slMode !== 'price');
+
+      renderRiskPresets();
+      recalculate();
+    }
+
+    // =========================================================================
+    // TAB 2: NHẬT KÝ GIAO DỊCH (ATAS X)
+    // =========================================================================
+    function renderChips(containerId, items, selected, isMulti, onSelect) {
+      const box = document.getElementById(containerId);
+      box.innerHTML = items
+        .map((item) => {
+          const active = isMulti ? selected.includes(item) : selected === item;
+          const cls = active
+            ? 'bg-[#BE79DF] text-[#FFFFFF] border-[#BE79DF] shadow-xs'
+            : 'bg-[#FFFFFF] text-[#2D1B3D] border-[#FBCFFC] hover:bg-[#FBCFFC]/40';
+          return `<button type="button" data-val="${item}" class="px-2.5 py-1.5 rounded-xl border text-[11px] font-bold transition-all cursor-pointer ${cls}">${item}</button>`;
+        })
+        .join('');
+      box.querySelectorAll('[data-val]').forEach((btn) => {
+        btn.addEventListener('click', () => onSelect(btn.dataset.val));
+      });
+    }
+
+    function updateJournalFormChips() {
+      // Direction
+      document.querySelectorAll('.j-dir-btn').forEach((b) => {
+        b.className = b.dataset.jDir === formState.direction
+          ? 'j-dir-btn py-1 rounded-lg text-xs font-bold cursor-pointer bg-[#BE79DF] text-[#FFFFFF]'
+          : 'j-dir-btn py-1 rounded-lg text-xs font-bold cursor-pointer text-[#6B567C]';
+      });
+
+      renderChips('j-result-chips', OPTIONS.results, formState.result, false, (val) => {
+        formState.result = val;
+        const rInput = document.getElementById('j-r');
+        if (val === 'Loss') rInput.value = -1;
+        else if (val === 'BE') rInput.value = 0;
+        else if (val === 'Win' && (!parseFloat(rInput.value) || parseFloat(rInput.value) <= 0)) rInput.value = 2;
+        else if (val === 'Đang mở') rInput.value = 0;
+        updateJournalFormChips();
+        updatePnLPreview();
+      });
+
+      renderChips('j-state-chips', OPTIONS.states, formState.state, false, (val) => {
+        formState.state = val;
+        updateJournalFormChips();
+      });
+
+      renderChips('j-poi-chips', OPTIONS.pois, formState.poi, false, (val) => {
+        formState.poi = val;
+        updateJournalFormChips();
+      });
+
+      renderChips('j-setup-chips', OPTIONS.setups, formState.setup, false, (val) => {
+        formState.setup = val;
+        updateJournalFormChips();
+      });
+
+      renderChips('j-of-chips', OPTIONS.orderflows, formState.orderflows, true, (val) => {
+        if (formState.orderflows.includes(val)) {
+          formState.orderflows = formState.orderflows.filter((x) => x !== val);
+        } else {
+          formState.orderflows.push(val);
+        }
+        updateJournalFormChips();
+      });
+
+      renderChips('j-grade-chips', OPTIONS.grades, formState.grade, false, (val) => {
+        formState.grade = val;
+        updateJournalFormChips();
+      });
+
+      renderChips('j-discipline-chips', OPTIONS.disciplines, formState.discipline, false, (val) => {
+        formState.discipline = val;
+        updateJournalFormChips();
+      });
+    }
+
+    function updatePnLPreview() {
+      const risk = parseFloat(document.getElementById('j-risk').value) || 0;
+      const rVal = parseFloat(document.getElementById('j-r').value) || 0;
+      const pnl = formState.result === 'Đang mở' ? 0 : risk * rVal;
+      document.getElementById('j-pnl-preview').textContent = `PnL: ${formatUSD(pnl, true)}`;
+    }
+
+    function resetJournalForm(prefillFromCalc = false) {
+      editingTradeId = null;
+      document.getElementById('logger-title').textContent = 'Ghi lệnh nhanh ATAS X';
+      document.getElementById('logger-edit-badge').classList.add('hidden');
+      document.getElementById('btn-cancel-edit').classList.add('hidden');
+      document.getElementById('btn-save-journal').textContent = 'Lưu vào Nhật ký';
+
+      document.getElementById('j-datetime').value = getLocalDatetimeString();
+      if (prefillFromCalc) {
+        formState.direction = lastCalc.direction || 'BUY';
+        document.getElementById('j-sl').value = lastCalc.effectiveSL.toFixed(1);
+        document.getElementById('j-lot').value = lastCalc.lotFormatted;
+        document.getElementById('j-risk').value = lastCalc.actualRiskUSD.toFixed(2);
+        formState.result = 'Đang mở';
+        document.getElementById('j-r').value = 0;
+      } else {
+        document.getElementById('j-sl').value = lastCalc.effectiveSL ? lastCalc.effectiveSL.toFixed(1) : 15;
+        document.getElementById('j-lot').value = lastCalc.lot ? lastCalc.lotFormatted : '1.00';
+        document.getElementById('j-risk').value = lastCalc.actualRiskUSD ? lastCalc.actualRiskUSD.toFixed(2) : '22.50';
+        formState.result = 'Win';
+        document.getElementById('j-r').value = 2;
+      }
+      document.getElementById('j-image').value = '';
+      document.getElementById('j-note').value = '';
+      updateJournalFormChips();
+      updatePnLPreview();
+    }
+
+    function initFilterSelects() {
+      const poiSel = document.getElementById('f-poi');
+      poiSel.innerHTML = `<option value="ALL">POI: Tất cả</option>` + OPTIONS.pois.map((p) => `<option value="${p}">${p}</option>`).join('');
+      const ofSel = document.getElementById('f-of');
+      ofSel.innerHTML = `<option value="ALL">Orderflow: Tất cả</option>` + OPTIONS.orderflows.map((o) => `<option value="${o}">${o}</option>`).join('');
+    }
+
+    function getFilteredTrades() {
+      const fRes = document.getElementById('f-result').value;
+      const fGrade = document.getElementById('f-grade').value;
+      const fPoi = document.getElementById('f-poi').value;
+      const fOf = document.getElementById('f-of').value;
+      const fDir = document.getElementById('f-dir').value;
+      const onlyDisc = document.getElementById('f-only-disciplined').checked;
+
+      return appData.journal.filter((t) => {
+        if (fRes !== 'ALL' && t.result !== fRes) return false;
+        if (fGrade !== 'ALL' && t.grade !== fGrade) return false;
+        if (fPoi !== 'ALL' && t.poi !== fPoi) return false;
+        if (fOf !== 'ALL' && !(t.orderflows || []).includes(fOf)) return false;
+        if (fDir !== 'ALL' && t.direction !== fDir) return false;
+        if (onlyDisc && t.discipline !== 'Đúng kỷ luật') return false;
+        return true;
+      });
+    }
+
+    function renderJournalTable() {
+      const list = getFilteredTrades();
+      const lots = list.map((t) => parseFloat(t.lot) || 0).filter((v) => v > 0);
+      const sls = list.map((t) => parseFloat(t.sl) || 0).filter((v) => v > 0);
+      const closed = list.filter((t) => t.result !== 'Đang mở');
+      const wins = closed.filter((t) => t.result === 'Win').length;
+      const winrate = closed.length ? (wins / closed.length) * 100 : 0;
+      const totalR = closed.reduce((s, t) => s + (parseFloat(t.r) || 0), 0);
+      const totalPnL = closed.reduce((s, t) => s + (parseFloat(t.pnl) || 0), 0);
+
+      const avgLot = calcMean(lots);
+      const medLot = calcPercentile(lots, 0.5);
+      const avgSL = calcMean(sls);
+
+      document.getElementById('sum-avg-lot').textContent = avgLot.toFixed(2);
+      document.getElementById('sum-count').textContent = list.length;
+      document.getElementById('sum-median-lot').textContent = medLot.toFixed(2);
+      document.getElementById('sum-avg-sl').textContent = avgSL.toFixed(1);
+      document.getElementById('sum-winrate').textContent = `${winrate.toFixed(0)}%`;
+      document.getElementById('sum-total-r').textContent = `${totalR >= 0 ? '+' : ''}${totalR.toFixed(1)}R`;
+      document.getElementById('sum-total-pnl').textContent = formatUSD(totalPnL, true);
+
+      const tbody = document.getElementById('journal-table-body');
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-[#6B567C]">Chưa có lệnh nào khớp bộ lọc. Hãy ghi lệnh mới hoặc bấm <strong>"+ Nạp 10 lệnh mẫu (Demo)"</strong> để trải nghiệm ngay!</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list
+        .map((t) => {
+          const dirCls = t.direction === 'BUY' ? 'bg-[#CFF1EF] text-[#2D1B3D]' : 'bg-[#FBCFFC] text-[#2D1B3D]';
+          const resCls =
+            t.result === 'Win'
+              ? 'bg-[#CFF1EF] text-[#2D1B3D]'
+              : t.result === 'Loss'
+              ? 'bg-[#FBCFFC] text-[#2D1B3D]'
+              : t.result === 'Đang mở'
+              ? 'bg-[#BE79DF] text-[#FFFFFF]'
+              : 'bg-[#FDF2FE] text-[#6B567C]';
+          const ofTags = (t.orderflows || [])
+            .map((o) => `<span class="px-1.5 py-0.5 rounded-md bg-[#FDF2FE] border border-[#FBCFFC] text-[10px] font-semibold text-[#6B567C]">${o}</span>`)
+            .join('');
+          const quickClose =
+            t.result === 'Đang mở'
+              ? `<div class="flex gap-1 mt-1">
+                   <button type="button" data-qclose="${t.id}:Win" class="px-1.5 py-0.5 rounded bg-[#CFF1EF] text-[10px] font-bold text-[#2D1B3D] cursor-pointer">Win</button>
+                   <button type="button" data-qclose="${t.id}:Loss" class="px-1.5 py-0.5 rounded bg-[#FBCFFC] text-[10px] font-bold text-[#2D1B3D] cursor-pointer">Loss</button>
+                   <button type="button" data-qclose="${t.id}:BE" class="px-1.5 py-0.5 rounded bg-[#FDF2FE] text-[10px] font-bold text-[#6B567C] cursor-pointer">BE</button>
+                 </div>`
+              : '';
+          const imgBtn = t.image
+            ? `<a href="${t.image}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center px-2 py-1 rounded-lg bg-[#CFF1EF] text-[#2D1B3D] font-bold text-[10px] hover:bg-[#b8e6e3]" title="Xem ảnh ATAS X">Ảnh</a>`
+            : '';
+
+          return `
+            <tr class="hover:bg-[#FDF7FE]/70 transition-colors">
+              <td class="py-3 px-3 font-mono text-[11px] text-[#6B567C] whitespace-nowrap">${(t.datetime || '').replace('T', ' ')}</td>
+              <td class="py-3 px-3 whitespace-nowrap">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold ${dirCls}">${t.direction}</span>
+                  <span class="font-mono font-extrabold text-[#2D1B3D]">${Number(t.lot).toFixed(2)} Lot</span>
+                </div>
+                <div class="text-[10px] font-mono text-[#6B567C] mt-0.5">SL: ${Number(t.sl).toFixed(1)} • Risk: ${formatUSD(t.risk)}</div>
+              </td>
+              <td class="py-3 px-3">
+                <div class="flex flex-wrap items-center gap-1 mb-1">
+                  <span class="px-1.5 py-0.5 rounded-md bg-[#CFF1EF] text-[10px] font-extrabold text-[#2D1B3D]">${t.poi}</span>
+                  <span class="text-[10px] font-semibold text-[#6B567C]">${t.setup}</span>
+                </div>
+                <div class="flex flex-wrap gap-1">${ofTags}</div>
+                ${t.note ? `<div class="text-[10px] text-[#6B567C] italic mt-1">"${t.note}"</div>` : ''}
+              </td>
+              <td class="py-3 px-3 whitespace-nowrap">
+                <span class="px-2 py-0.5 rounded-md bg-[#BE79DF]/15 text-[#2D1B3D] font-extrabold text-[10px]">${t.grade}</span>
+                <div class="text-[10px] font-semibold text-[#6B567C] mt-1">${t.discipline}</div>
+              </td>
+              <td class="py-3 px-3 whitespace-nowrap">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${resCls}">${t.result}</span>
+                <div class="font-mono font-bold text-[#2D1B3D] mt-0.5 tabular-nums">${t.result === 'Đang mở' ? '—' : `${t.r > 0 ? '+' : ''}${Number(t.r).toFixed(1)}R (${formatUSD(t.pnl, true)})`}</div>
+                ${quickClose}
+              </td>
+              <td class="py-3 px-3 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1">
+                  ${imgBtn}
+                  <button type="button" data-edit="${t.id}" class="px-2 py-1 rounded-lg bg-[#FDF2FE] hover:bg-[#FBCFFC] text-[#2D1B3D] font-bold text-[10px] cursor-pointer">Sửa</button>
+                  <button type="button" data-del="${t.id}" class="px-2 py-1 rounded-lg bg-[#FDF2FE] hover:bg-[#BE79DF] hover:text-[#FFFFFF] text-[#6B567C] font-bold text-[10px] cursor-pointer">Xóa</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        })
+        .join('');
+
+      // Inline quick close
+      tbody.querySelectorAll('[data-qclose]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const [id, res] = btn.dataset.qclose.split(':');
+          const trade = appData.journal.find((x) => x.id === id);
+          if (!trade) return;
+          trade.result = res;
+          trade.r = res === 'Win' ? 2 : res === 'Loss' ? -1 : 0;
+          trade.pnl = trade.risk * trade.r;
+          saveData();
+          renderJournalTable();
+          renderSessionGuardrail();
+          showToast(`Đã cập nhật lệnh thành ${res}`);
+        });
+      });
+
+      // Edit
+      tbody.querySelectorAll('[data-edit]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const t = appData.journal.find((x) => x.id === btn.dataset.edit);
+          if (!t) return;
+          editingTradeId = t.id;
+          document.getElementById('logger-title').textContent = 'Chỉnh sửa lệnh';
+          document.getElementById('logger-edit-badge').classList.remove('hidden');
+          document.getElementById('btn-cancel-edit').classList.remove('hidden');
+          document.getElementById('btn-save-journal').textContent = 'Cập nhật lệnh';
+
+          document.getElementById('j-datetime').value = t.datetime;
+          document.getElementById('j-sl').value = t.sl;
+          document.getElementById('j-lot').value = t.lot;
+          document.getElementById('j-risk').value = t.risk;
+          document.getElementById('j-r').value = t.r;
+          document.getElementById('j-image').value = t.image || '';
+          document.getElementById('j-note').value = t.note || '';
+
+          formState = {
+            direction: t.direction,
+            result: t.result,
+            state: t.state,
+            poi: t.poi,
+            setup: t.setup,
+            orderflows: [...(t.orderflows || [])],
+            grade: t.grade,
+            discipline: t.discipline,
+          };
+          updateJournalFormChips();
+          updatePnLPreview();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      // Delete
+      tbody.querySelectorAll('[data-del]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appData.journal = appData.journal.filter((x) => x.id !== btn.dataset.del);
+          saveData();
+          renderJournalTable();
+          renderSessionGuardrail();
+          showToast('Đã xóa lệnh khỏi Nhật ký');
+        });
+      });
+    }
+
+    // =========================================================================
+    // TAB 3: THỐNG KÊ & GỢI Ý FIXED LOT
+    // =========================================================================
+    let currentStatsMeta = { avgSL: 0, maxSL: 0, safeLot: 0 };
+
+    function renderStatsTab() {
+      const baseList =
+        statsFilterMode === 'aplus'
+          ? appData.journal.filter((t) => t.grade === 'A+' && t.discipline === 'Đúng kỷ luật')
+          : appData.journal;
+
+      const lots = baseList.map((t) => parseFloat(t.lot) || 0).filter((v) => v > 0);
+      const sls = baseList.map((t) => parseFloat(t.sl) || 0).filter((v) => v > 0);
+
+      const meanLot = calcMean(lots);
+      const medLot = calcPercentile(lots, 0.5);
+      const avgSL = calcMean(sls);
+      const minSL = sls.length ? Math.min(...sls) : 0;
+      const maxSL = sls.length ? Math.max(...sls) : 0;
+      const p75SL = calcPercentile(sls, 0.75);
+
+      // Safe Fixed Lot theo mốc SL P75 và Risk mục tiêu hiện tại
+      const s = appData.settings;
+      const c = appData.calc;
+      const riskUSD = c.riskMode === 'pct' ? (s.balance * c.riskValue) / 100 : c.riskValue;
+      const step = s.volumeStep || 0.01;
+      let safeLot = 0;
+      if (p75SL > 0 && riskUSD > 0) {
+        safeLot = Math.floor((riskUSD / (p75SL * (s.contractSize || 1)) + 1e-9) / step) * step;
+      }
+
+      currentStatsMeta = { avgSL, maxSL, safeLot };
+
+      document.getElementById('st-mean-lot').textContent = meanLot.toFixed(2);
+      document.getElementById('st-median-lot').textContent = medLot.toFixed(2);
+      document.getElementById('st-avg-sl').textContent = avgSL.toFixed(1);
+      document.getElementById('st-sl-range').textContent = `Min ${minSL.toFixed(1)} • P75 ${p75SL.toFixed(1)} • Max ${maxSL.toFixed(1)}`;
+      document.getElementById('st-safe-lot').textContent = safeLot.toFixed(2);
+
+      const simInput = document.getElementById('sim-fixed-lot');
+      if (!simInput.value || parseFloat(simInput.value) <= 0) {
+        simInput.value = (safeLot > 0 ? safeLot : meanLot).toFixed(2);
+      }
+      updateSimulator();
+
+      // Biểu đồ phân bố SL
+      renderDistChart('chart-sl-dist', sls, [
+        { label: '< 12 giá', fn: (v) => v < 12 },
+        { label: '12 – 18 giá', fn: (v) => v >= 12 && v < 18 },
+        { label: '18 – 25 giá', fn: (v) => v >= 18 && v < 25 },
+        { label: '25 – 35 giá', fn: (v) => v >= 25 && v < 35 },
+        { label: '> 35 giá', fn: (v) => v >= 35 },
+      ]);
+
+      // Biểu đồ phân bố Lot
+      renderDistChart('chart-lot-dist', lots, [
+        { label: '< 0.50 Lot', fn: (v) => v < 0.5 },
+        { label: '0.50 – 1.00 Lot', fn: (v) => v >= 0.5 && v < 1.0 },
+        { label: '1.00 – 1.50 Lot', fn: (v) => v >= 1.0 && v < 1.5 },
+        { label: '1.50 – 2.50 Lot', fn: (v) => v >= 1.5 && v < 2.5 },
+        { label: '> 2.50 Lot', fn: (v) => v >= 2.5 },
+      ]);
+
+      // Bảng POI & Orderflow
+      renderGroupTable('table-stats-poi', OPTIONS.pois, (poi) => baseList.filter((t) => t.poi === poi));
+      renderGroupTable('table-stats-of', OPTIONS.orderflows, (of) => baseList.filter((t) => (t.orderflows || []).includes(of)));
+
+      // So sánh A+ vs B vs C (luôn trên toàn bộ dữ liệu)
+      const gradeBox = document.getElementById('stats-grade-cards');
+      gradeBox.innerHTML = OPTIONS.grades
+        .map((g) => {
+          const items = appData.journal.filter((t) => t.grade === g);
+          const closed = items.filter((t) => t.result !== 'Đang mở');
+          const wins = closed.filter((t) => t.result === 'Win').length;
+          const wr = closed.length ? (wins / closed.length) * 100 : 0;
+          const totR = closed.reduce((acc, t) => acc + (parseFloat(t.r) || 0), 0);
+          const bg = g === 'A+' ? 'bg-[#CFF1EF]/70 border-[#b2e4e1]' : g === 'B' ? 'bg-[#FDF7FE] border-[#FBCFFC]' : 'bg-[#FBCFFC]/40 border-[#FBCFFC]';
+          return `
+            <div class="p-4 rounded-2xl border ${bg}">
+              <div class="flex items-center justify-between">
+                <span class="text-sm font-extrabold text-[#2D1B3D]">Hạng ${g}</span>
+                <span class="text-xs font-mono font-bold text-[#6B567C]">${items.length} lệnh</span>
+              </div>
+              <div class="mt-2 flex items-baseline justify-between font-mono">
+                <span class="text-lg font-extrabold text-[#2D1B3D]">WR: ${wr.toFixed(0)}%</span>
+                <span class="text-sm font-bold text-[#2D1B3D]">${totR >= 0 ? '+' : ''}${totR.toFixed(1)}R</span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function updateSimulator() {
+      const lot = Math.max(0, parseFloat(document.getElementById('sim-fixed-lot').value) || 0);
+      const cs = appData.settings.contractSize || 1;
+      const daily5 = (appData.settings.initialBalance || 5000) * 0.05;
+      const avgLoss = lot * currentStatsMeta.avgSL * cs;
+      const maxLoss = lot * currentStatsMeta.maxSL * cs;
+
+      document.getElementById('sim-avg-sl-val').textContent = currentStatsMeta.avgSL.toFixed(1);
+      document.getElementById('sim-max-sl-val').textContent = currentStatsMeta.maxSL.toFixed(1);
+      document.getElementById('sim-avg-loss').textContent = formatUSD(avgLoss);
+      document.getElementById('sim-max-loss').textContent = formatUSD(maxLoss);
+
+      const tag = document.getElementById('sim-safety-tag');
+      if (maxLoss >= daily5) {
+        tag.textContent = 'Vượt Daily Loss 5%!';
+        tag.className = 'ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#BE79DF] text-[#FFFFFF]';
+      } else {
+        tag.textContent = 'An toàn The5ers';
+        tag.className = 'ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#CFF1EF] text-[#2D1B3D]';
+      }
+    }
+
+    function renderDistChart(containerId, values, buckets) {
+      const el = document.getElementById(containerId);
+      if (!values.length) {
+        el.innerHTML = `<p class="text-[#6B567C] text-center py-4">Chưa có dữ liệu Nhật ký.</p>`;
+        return;
+      }
+      const total = values.length;
+      el.innerHTML = buckets
+        .map((b) => {
+          const count = values.filter(b.fn).length;
+          const pct = (count / total) * 100;
+          return `
+            <div>
+              <div class="flex justify-between mb-1 font-mono">
+                <span class="font-semibold text-[#2D1B3D]">${b.label}</span>
+                <span class="text-[#6B567C]">${count} lệnh (${pct.toFixed(0)}%)</span>
+              </div>
+              <div class="w-full h-2.5 rounded-full bg-[#FDF2FE] overflow-hidden border border-[#FBCFFC]">
+                <div class="h-full bg-[#BE79DF] rounded-full transition-all duration-300" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderGroupTable(tbodyId, keys, filterFn) {
+      const tbody = document.getElementById(tbodyId);
+      const rows = keys
+        .map((k) => {
+          const items = filterFn(k);
+          if (!items.length) return null;
+          const closed = items.filter((t) => t.result !== 'Đang mở');
+          const wins = closed.filter((t) => t.result === 'Win').length;
+          const wr = closed.length ? (wins / closed.length) * 100 : 0;
+          const totR = closed.reduce((s, t) => s + (parseFloat(t.r) || 0), 0);
+          const avgSL = calcMean(items.map((t) => parseFloat(t.sl) || 0));
+          const avgLot = calcMean(items.map((t) => parseFloat(t.lot) || 0));
+          return `
+            <tr>
+              <td class="py-2 pr-2 font-sans font-bold text-[#2D1B3D]">${k}</td>
+              <td class="py-2 px-2 text-center text-[#6B567C]">${items.length}</td>
+              <td class="py-2 px-2 text-center font-bold text-[#2D1B3D]">${wr.toFixed(0)}%</td>
+              <td class="py-2 px-2 text-center font-bold ${totR >= 0 ? 'text-[#2D1B3D]' : 'text-[#BE79DF]'}">${totR >= 0 ? '+' : ''}${totR.toFixed(1)}R</td>
+              <td class="py-2 px-2 text-center text-[#6B567C]">${avgSL.toFixed(1)}</td>
+              <td class="py-2 pl-2 text-right font-extrabold text-[#2D1B3D]">${avgLot.toFixed(2)}</td>
+            </tr>
+          `;
+        })
+        .filter(Boolean);
+
+      tbody.innerHTML = rows.length
+        ? rows.join('')
+        : `<tr><td colspan="6" class="py-5 text-center font-sans text-[#6B567C]">Chưa có dữ liệu.</td></tr>`;
+    }
+
+    // =========================================================================
+    // EVENTS WIRING
+    // =========================================================================
+    document.getElementById('btn-toggle-settings').addEventListener('click', () => {
+      document.getElementById('settings-panel').classList.toggle('hidden');
+    });
+
+    document.getElementById('btn-reset-specs').addEventListener('click', () => {
+      appData.settings = { ...DEFAULT_DATA.settings };
+      appData.calc.spreadBuffer = DEFAULT_DATA.settings.defaultSpread;
+      saveData();
+      syncCalcUI();
+      showToast('Đã khôi phục cài đặt The5ers NAS100');
+    });
+
+    [
+      ['spec-initial-balance', 'initialBalance'],
+      ['spec-contract-size', 'contractSize'],
+      ['spec-volume-step', 'volumeStep'],
+      ['spec-min-volume', 'minVolume'],
+      ['spec-max-volume', 'maxVolume'],
+      ['spec-default-spread', 'defaultSpread'],
+      ['session-limit-pct', 'sessionLimitPct'],
+    ].forEach(([id, key]) => {
+      document.getElementById(id).addEventListener('input', (e) => {
+        const v = parseFloat(e.target.value);
+        appData.settings[key] = Number.isFinite(v) ? v : DEFAULT_DATA.settings[key];
+        if (key === 'defaultSpread') {
+          appData.calc.spreadBuffer = appData.settings.defaultSpread;
+          document.getElementById('input-spread-buffer').value = appData.calc.spreadBuffer;
+        }
+        saveData();
+        recalculate();
+      });
+    });
+
+    document.getElementById('input-balance').addEventListener('input', (e) => {
+      appData.settings.balance = parseFloat(e.target.value) || 0;
+      saveData();
+      recalculate();
+    });
+
+    document.getElementById('btn-calc-buy').addEventListener('click', () => {
+      appData.calc.direction = 'BUY';
+      saveData();
+      syncCalcUI();
+    });
+    document.getElementById('btn-calc-sell').addEventListener('click', () => {
+      appData.calc.direction = 'SELL';
+      saveData();
+      syncCalcUI();
+    });
+
+    document.getElementById('btn-risk-pct').addEventListener('click', () => {
+      appData.calc.riskMode = 'pct';
+      appData.calc.riskValue = 0.5;
+      saveData();
+      syncCalcUI();
+    });
+    document.getElementById('btn-risk-usd').addEventListener('click', () => {
+      appData.calc.riskMode = 'usd';
+      appData.calc.riskValue = 25;
+      saveData();
+      syncCalcUI();
+    });
+
+    document.getElementById('input-risk').addEventListener('input', (e) => {
+      appData.calc.riskValue = parseFloat(e.target.value) || 0;
+      saveData();
+      renderRiskPresets();
+      recalculate();
+    });
+
+    document.getElementById('tab-sl-quick').addEventListener('click', () => {
+      appData.calc.slMode = 'quick';
+      saveData();
+      syncCalcUI();
+      document.getElementById('input-sl-points').focus();
+    });
+    document.getElementById('tab-sl-price').addEventListener('click', () => {
+      appData.calc.slMode = 'price';
+      saveData();
+      syncCalcUI();
+    });
+
+    document.getElementById('input-sl-points').addEventListener('input', (e) => {
+      appData.calc.slPoints = parseFloat(e.target.value) || 0;
+      saveData();
+      recalculate();
+    });
+    document.querySelectorAll('.sl-chip').forEach((b) => {
+      b.addEventListener('click', () => {
+        appData.calc.slPoints = parseFloat(b.dataset.slSet);
+        document.getElementById('input-sl-points').value = appData.calc.slPoints;
+        saveData();
+        recalculate();
+      });
+    });
+    document.querySelectorAll('.sl-delta').forEach((b) => {
+      b.addEventListener('click', () => {
+        appData.calc.slPoints = Math.max(0.5, (parseFloat(appData.calc.slPoints) || 0) + parseFloat(b.dataset.slDelta));
+        document.getElementById('input-sl-points').value = appData.calc.slPoints;
+        saveData();
+        recalculate();
+      });
+    });
+
+    document.getElementById('input-entry-price').addEventListener('input', (e) => {
+      appData.calc.entryPrice = parseFloat(e.target.value);
+      saveData();
+      recalculate();
+    });
+    document.getElementById('input-sl-price').addEventListener('input', (e) => {
+      appData.calc.slPrice = parseFloat(e.target.value);
+      saveData();
+      recalculate();
+    });
+
+    document.getElementById('toggle-spread').addEventListener('change', (e) => {
+      appData.calc.spreadEnabled = e.target.checked;
+      saveData();
+      recalculate();
+    });
+    document.getElementById('input-spread-buffer').addEventListener('input', (e) => {
+      appData.calc.spreadBuffer = parseFloat(e.target.value) || 0;
+      saveData();
+      recalculate();
+    });
+
+    document.getElementById('btn-copy-lot').addEventListener('click', () => {
+      copyText(lastCalc.lotFormatted);
+    });
+    ['input-sl-points', 'input-entry-price', 'input-sl-price', 'input-risk'].forEach((id) => {
+      document.getElementById(id).addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          copyText(lastCalc.lotFormatted);
+        }
+      });
+    });
+
+    // Chuyển thông số từ Tab 1 sang Tab 2
+    document.getElementById('btn-send-to-journal').addEventListener('click', () => {
+      resetJournalForm(true);
+      switchTab('journal');
+      showToast('Đã chuyển thông số lệnh sang Nhật ký');
+    });
+
+    // Ghi nhanh Win/Loss từ Session Guardrail
+    function quickLogFromCalc(res) {
+      if (lastCalc.lot <= 0) return showToast('Chưa có Lot hợp lệ');
+      const rVal = res === 'Win' ? 2 : -1;
+      appData.journal.unshift({
+        id: 't_' + Date.now(),
+        datetime: getLocalDatetimeString(),
+        direction: lastCalc.direction,
+        sl: Number(lastCalc.effectiveSL.toFixed(1)),
+        lot: Number(lastCalc.lotFormatted),
+        risk: Number(lastCalc.actualRiskUSD.toFixed(2)),
+        result: res,
+        r: rVal,
+        pnl: Number((lastCalc.actualRiskUSD * rVal).toFixed(2)),
+        state: 'Balanced (Đi ngang)',
+        poi: 'VAL',
+        setup: 'Failed Auction',
+        orderflows: ['Absorption'],
+        grade: 'A+',
+        discipline: 'Đúng kỷ luật',
+        image: '',
+        note: 'Ghi nhanh từ Tab Tính Lot',
+      });
+      saveData();
+      renderSessionGuardrail();
+      showToast(res === 'Win' ? 'Đã ghi nhanh lệnh Thắng (+2R)' : 'Đã ghi nhanh lệnh Thua (-1R)');
+    }
+    document.getElementById('btn-quick-loss').addEventListener('click', () => quickLogFromCalc('Loss'));
+    document.getElementById('btn-quick-win').addEventListener('click', () => quickLogFromCalc('Win'));
+
+    // Tab 2 Events
+    document.querySelectorAll('.j-dir-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        formState.direction = b.dataset.jDir;
+        updateJournalFormChips();
+      });
+    });
+    document.getElementById('j-risk').addEventListener('input', updatePnLPreview);
+    document.getElementById('j-r').addEventListener('input', updatePnLPreview);
+    document.getElementById('btn-cancel-edit').addEventListener('click', () => resetJournalForm(false));
+
+    document.getElementById('btn-save-journal').addEventListener('click', () => {
+      const sl = parseFloat(document.getElementById('j-sl').value) || 0;
+      const lot = parseFloat(document.getElementById('j-lot').value) || 0;
+      const risk = parseFloat(document.getElementById('j-risk').value) || 0;
+      const rVal = formState.result === 'Đang mở' ? 0 : parseFloat(document.getElementById('j-r').value) || 0;
+      if (sl <= 0 || lot <= 0) return showToast('Vui lòng nhập SL và Số Lot hợp lệ');
+
+      const record = {
+        id: editingTradeId || 't_' + Date.now(),
+        datetime: document.getElementById('j-datetime').value || getLocalDatetimeString(),
+        direction: formState.direction,
+        sl,
+        lot,
+        risk,
+        result: formState.result,
+        r: rVal,
+        pnl: Number((risk * rVal).toFixed(2)),
+        state: formState.state,
+        poi: formState.poi,
+        setup: formState.setup,
+        orderflows: [...formState.orderflows],
+        grade: formState.grade,
+        discipline: formState.discipline,
+        image: document.getElementById('j-image').value.trim(),
+        note: document.getElementById('j-note').value.trim(),
+      };
+
+      if (editingTradeId) {
+        const idx = appData.journal.findIndex((x) => x.id === editingTradeId);
+        if (idx !== -1) appData.journal[idx] = record;
+        showToast('Đã cập nhật lệnh');
+      } else {
+        appData.journal.unshift(record);
+        showToast('Đã lưu lệnh vào Nhật ký');
+      }
+
+      saveData();
+      resetJournalForm(false);
+      renderJournalTable();
+      renderSessionGuardrail();
+    });
+
+    ['f-result', 'f-grade', 'f-poi', 'f-of', 'f-dir', 'f-only-disciplined'].forEach((id) => {
+      document.getElementById(id).addEventListener('change', renderJournalTable);
+    });
+
+    document.getElementById('btn-copy-avg-lot').addEventListener('click', () => {
+      const val = document.getElementById('sum-avg-lot').textContent;
+      copyText(val, `Đã sao chép Lot trung bình: ${val}`);
+    });
+
+    // Export CSV / JSON / Import JSON / Demo / Clear
+    document.getElementById('btn-export-csv').addEventListener('click', () => {
+      if (!appData.journal.length) return showToast('Nhật ký đang trống');
+      const headers = ['NgayGio', 'Chieu', 'SL', 'Lot', 'RiskUSD', 'KetQua', 'SoR', 'PnLUSD', 'TrangThai', 'POI', 'Setup', 'Orderflow', 'Hang', 'KyLuat', 'LinkAnh', 'GhiChu'];
+      const rows = appData.journal.map((t) => [
+        t.datetime, t.direction, t.sl, t.lot, t.risk, t.result, t.r, t.pnl,
+        `"${t.state}"`, t.poi, `"${t.setup}"`, `"${(t.orderflows || []).join('; ')}"`,
+        t.grade, `"${t.discipline}"`, `"${t.image || ''}"`, `"${(t.note || '').replace(/"/g, '""')}"`
+      ]);
+      const csv = '\uFEFF' + [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `NAS100_ATASX_Journal_${getTodayDatePrefix()}.csv`;
+      a.click();
+      showToast('Đã xuất file CSV (Excel)');
+    });
+
+    document.getElementById('btn-export-json').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `NAS100_Backup_${getTodayDatePrefix()}.json`;
+      a.click();
+      showToast('Đã sao lưu file JSON');
+    });
+
+    document.getElementById('input-import-json').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (parsed && Array.isArray(parsed.journal)) {
+            appData = {
+              settings: { ...DEFAULT_DATA.settings, ...(parsed.settings || {}) },
+              calc: { ...DEFAULT_DATA.calc, ...(parsed.calc || {}) },
+              journal: parsed.journal,
+            };
+            saveData();
+            syncCalcUI();
+            renderJournalTable();
+            showToast(`Đã nhập ${appData.journal.length} lệnh từ JSON`);
+          } else {
+            showToast('File JSON không đúng định dạng');
+          }
+        } catch (err) {
+          showToast('Lỗi đọc file JSON');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('btn-load-demo').addEventListener('click', () => {
+      const today = getTodayDatePrefix();
+      const demos = [
+        { direction: 'BUY', sl: 14, lot: 1.60, risk: 22.4, result: 'Win', r: 3.0, state: 'Balanced (Đi ngang)', poi: 'VAL', setup: 'Failed Auction', orderflows: ['Absorption', 'Delta Divergence'], grade: 'A+', discipline: 'Đúng kỷ luật', note: 'Quét đáy VAL có hấp thụ mạnh trên Footprint' },
+        { direction: 'SELL', sl: 18, lot: 1.25, risk: 22.5, result: 'Win', r: 2.5, state: 'Balanced (Đi ngang)', poi: 'VAH', setup: 'Failed Auction', orderflows: ['Absorption', 'Trapped Traders'], grade: 'A+', discipline: 'Đúng kỷ luật', note: 'Bẫy buyer tại đỉnh phiên Á' },
+        { direction: 'BUY', sl: 12, lot: 1.88, risk: 22.56, result: 'Loss', r: -1.0, state: 'Imbalanced (Xu hướng)', poi: 'VWAP', setup: 'Breakout & Retest', orderflows: ['Stacked Imbalance'], grade: 'B', discipline: 'Vào sớm', note: 'Chưa chờ nến xác nhận đóng cửa' },
+        { direction: 'BUY', sl: 16, lot: 1.40, risk: 22.4, result: 'Win', r: 2.8, state: 'Imbalanced (Xu hướng)', poi: 'LVN', setup: 'Tiếp diễn', orderflows: ['Stacked Imbalance', 'Big Trade'], grade: 'A+', discipline: 'Đúng kỷ luật', note: 'Pullback chạm LVN bật mạnh' },
+        { direction: 'SELL', sl: 22, lot: 1.02, risk: 22.44, result: 'Loss', r: -1.0, state: 'Balanced (Đi ngang)', poi: 'POC', setup: 'Hồi về giá trị', orderflows: ['Exhaustion'], grade: 'C', discipline: 'Overtrade', note: 'Vào giữa vùng POC dễ bị quét' },
+        { direction: 'BUY', sl: 15, lot: 1.50, risk: 22.5, result: 'Win', r: 3.2, state: 'Balanced (Đi ngang)', poi: 'VAL', setup: 'Failed Auction', orderflows: ['Absorption', 'Big Trade'], grade: 'A+', discipline: 'Đúng kỷ luật', note: 'Setup chuẩn sách giáo khoa' },
+        { direction: 'SELL', sl: 17, lot: 1.32, risk: 22.44, result: 'BE', r: 0, state: 'Imbalanced (Xu hướng)', poi: 'Session H/L', setup: 'Breakout & Retest', orderflows: ['Delta Divergence'], grade: 'B', discipline: 'Đúng kỷ luật', note: 'Dời SL về hòa vốn khi chạy 1.5R' },
+        { direction: 'BUY', sl: 20, lot: 1.12, risk: 22.4, result: 'Win', r: 2.2, state: 'Imbalanced (Xu hướng)', poi: 'VWAP', setup: 'Tiếp diễn', orderflows: ['Stacked Imbalance', 'Absorption'], grade: 'A+', discipline: 'Đúng kỷ luật', note: 'Mở phiên Mỹ hồi nhẹ về VWAP' },
+        { direction: 'SELL', sl: 28, lot: 0.80, risk: 22.4, result: 'Loss', r: -1.0, state: 'Imbalanced (Xu hướng)', poi: 'HVN', setup: 'Hồi về giá trị', orderflows: ['Exhaustion'], grade: 'C', discipline: 'SL quá chặt', note: 'Đánh ngược xu hướng mạnh' },
+        { direction: 'BUY', sl: 15.5, lot: 1.45, risk: 22.47, result: 'Win', r: 2.6, state: 'Balanced (Đi ngang)', poi: 'VAL', setup: 'Failed Auction', orderflows: ['Trapped Traders', 'Absorption'], grade: 'A+', discipline: 'Đúng kỷ luật', note: 'Seller bị kẹt dưới VAL' },
+      ];
+      const stamped = demos.map((d, i) => ({
+        ...d,
+        id: 'demo_' + Date.now() + '_' + i,
+        datetime: `${today}T${String(14 + Math.floor(i / 2)).padStart(2, '0')}:${i % 2 === 0 ? '15' : '45'}`,
+        pnl: Number((d.risk * d.r).toFixed(2)),
+        image: '',
+      }));
+      appData.journal = [...stamped, ...appData.journal];
+      saveData();
+      renderJournalTable();
+      renderSessionGuardrail();
+      showToast('Đã nạp 10 lệnh mẫu ATAS X');
+    });
+
+    document.getElementById('btn-clear-all').addEventListener('click', () => {
+      openConfirm('Xóa toàn bộ Nhật ký?', 'Tất cả lệnh đã lưu sẽ bị xóa vĩnh viễn. Bạn nên bấm "Sao lưu JSON" trước khi xóa.', () => {
+        appData.journal = [];
+        saveData();
+        renderJournalTable();
+        renderSessionGuardrail();
+        showToast('Đã xóa toàn bộ Nhật ký');
+      });
+    });
+
+    // Tab 3 Events
+    document.getElementById('btn-stats-all').addEventListener('click', () => {
+      statsFilterMode = 'all';
+      document.getElementById('btn-stats-all').className = 'px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer bg-[#BE79DF] text-[#FFFFFF]';
+      document.getElementById('btn-stats-aplus').className = 'px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-[#6B567C] hover:text-[#2D1B3D]';
+      renderStatsTab();
+    });
+    document.getElementById('btn-stats-aplus').addEventListener('click', () => {
+      statsFilterMode = 'aplus';
+      document.getElementById('btn-stats-aplus').className = 'px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer bg-[#BE79DF] text-[#FFFFFF]';
+      document.getElementById('btn-stats-all').className = 'px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-[#6B567C] hover:text-[#2D1B3D]';
+      renderStatsTab();
+    });
+    document.getElementById('sim-fixed-lot').addEventListener('input', updateSimulator);
+    document.getElementById('btn-copy-safe-lot').addEventListener('click', () => {
+      const val = document.getElementById('st-safe-lot').textContent;
+      copyText(val, `Đã sao chép Fixed Lot an toàn: ${val}`);
+    });
+
+    // --- Khởi chạy ---
+    initFilterSelects();
+    syncCalcUI();
+    resetJournalForm(false);
+    window.addEventListener('load', () => {
+      if (appData.calc.slMode === 'quick') {
+        document.getElementById('input-sl-points').focus();
+        document.getElementById('input-sl-points').select();
+      }
+    });
+  </script>
+</body>
+</html>

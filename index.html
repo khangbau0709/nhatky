@@ -6,6 +6,8 @@
   <title>NAS100 Lot & Nhật ký ATAS X — The5ers</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- TradingView Lightweight Charts v4.2.3 (ổn định cho Candlestick + Histogram + PriceLine) -->
+  <script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
   <!-- Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -108,6 +110,11 @@
       font-variant-numeric: tabular-nums;
     }
 
+    #mt5-chart-container {
+      touch-action: none;
+      user-select: none;
+    }
+
     /* Subtle scrollbar */
     ::-webkit-scrollbar {
       width: 8px;
@@ -127,9 +134,9 @@
 </head>
 <body class="antialiased selection:bg-[#FBCFFC] selection:text-[#2A1B38]">
   <!-- Container chính -->
-  <div class="max-w-[1120px] mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5">
+  <div class="max-w-[1180px] mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5">
 
-    <!-- ==================== HEADER ==================== -->
+    <!-- ==================== HEADER (ĐÃ SỬA LỖI ĐÓNG THẺ) ==================== -->
     <header class="flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-11 h-11 rounded-2xl bg-[#BE79DF] text-[#FFFFFF] font-extrabold text-sm flex items-center justify-center shadow-md shadow-[#BE79DF]/30 shrink-0">
@@ -142,6 +149,10 @@
           </div>
           <p id="header-subtitle" class="text-[11px] sm:text-xs font-medium text-[#6E5B7E] font-mono">
             Orderflow & Volume Profile • 1 Lot = $1/giá • Step 0.01
+          </p>
+        </div>
+      </div>
+
       <div class="flex items-center gap-2.5 flex-wrap">
         <button id="header-mt5-pill" type="button" class="flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold border transition-all cursor-pointer shadow-sm bg-[#FFFFFF] text-[#6E5B7E] border-[#F6D8F8] hover:bg-[#FDF4FE]">
           <span id="header-mt5-dot" class="w-2 h-2 rounded-full bg-[#CBD5E1]"></span>
@@ -161,8 +172,8 @@
       </div>
     </header>
 
-    <!-- ==================== 4-TAB NAVIGATION ==================== -->
-    <nav class="card-pastel p-1.5 grid grid-cols-2 md:grid-cols-4 gap-1.5">
+    <!-- ==================== 5-TAB NAVIGATION ==================== -->
+    <nav class="card-pastel p-1.5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
       <button type="button" data-tab="calc" class="tab-btn py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer">
         1. Tính Lot
       </button>
@@ -176,10 +187,14 @@
       <button type="button" data-tab="capital" class="tab-btn py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer">
         4. Quản lý vốn The5ers
       </button>
+      <button type="button" data-tab="chart" class="tab-btn py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer flex items-center justify-center gap-1.5 col-span-2 sm:col-span-1">
+        <span>5. Charts MT5</span>
+        <span id="nav-pos-badge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-[#CFF1EF] text-[#0F5257]">0</span>
+      </button>
     </nav>
 
     <!-- ==================== TAB 1: TÍNH LOT ==================== -->
-    <main id="panel-calc" class="tab-panel">
+    <section id="panel-calc" class="tab-panel">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <!-- Cột trái (7/12) -->
         <div class="lg:col-span-7 space-y-5">
@@ -307,7 +322,7 @@
           </section>
 
           <p class="text-xs text-[#6E5B7E] px-2">
-            Mẹo: Gõ khoảng cách SL rồi nhấn <kbd class="px-1.5 py-0.5 rounded-md bg-[#FFFFFF] border border-[#F2D0F5] font-mono text-[11px] font-bold text-[#2A1B38]">Enter</kbd> để sao chép ngay số Lot dán vào MT5.
+            Mẹo: Gõ khoảng cách SL rồi nhấn <kbd class="px-1.5 py-0.5 rounded-md bg-[#FFFFFF] border border-[#F2D0F5] font-mono text-[11px] font-bold text-[#2A1B38]">Enter</kbd> để sao chép ngay số Lot — hoặc sang <strong>Tab 5 (Charts MT5)</strong> để kéo thả SL/TP trực tiếp trên nến!
           </p>
         </div>
 
@@ -386,14 +401,14 @@
           <!-- Thẻ MT5 Bridge — Vào lệnh trực tiếp sang MT5 -->
           <section id="mt5-bridge-card" class="card-pastel p-5 space-y-3.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span id="mt5-live-dot" class="w-2.5 h-2.5 rounded-full bg-[#CBD5E1]"></span>
-                <div>
-                  <h3 class="text-sm font-extrabold text-[#2A1B38]">MT5 Bridge — Vào lệnh trực tiếp</h3>
-                  <div id="mt5-account-meta" class="text-[10px] font-mono text-[#6E5B7E]">Chưa kết nối tới cầu nối cục bộ (localhost:8765)</div>
+              <div class="flex items-center gap-2 min-w-0">
+                <span id="mt5-live-dot" class="w-2.5 h-2.5 rounded-full bg-[#CBD5E1] shrink-0"></span>
+                <div class="min-w-0">
+                  <h3 class="text-sm font-extrabold text-[#2A1B38] truncate">MT5 Bridge — Vào lệnh trực tiếp</h3>
+                  <div id="mt5-account-meta" class="text-[10px] font-mono text-[#6E5B7E] truncate">Chưa kết nối tới cầu nối cục bộ (localhost:8765)</div>
                 </div>
               </div>
-              <div class="flex items-center gap-1.5">
+              <div class="flex items-center gap-1.5 shrink-0">
                 <button id="btn-mt5-toggle" type="button" class="px-3 py-1.5 rounded-full bg-[#BE79DF] hover:bg-[#A65EC9] text-[#FFFFFF] text-[11px] font-extrabold shadow-xs transition-all cursor-pointer">
                   Kết nối MT5
                 </button>
@@ -470,7 +485,7 @@
                 </div>
                 <div class="pt-3 sm:pt-4">
                   <button id="btn-download-bridge" type="button" class="w-full py-2 px-3 rounded-xl bg-[#CFF1EF] hover:bg-[#b5eae6] text-[#0F5257] text-[11px] font-extrabold transition-all cursor-pointer">
-                    Tải file mt5_bridge.py
+                    Tải file mt5_bridge.py (v2.0)
                   </button>
                 </div>
               </div>
@@ -494,7 +509,7 @@
                 </label>
               </div>
               <p class="text-[10px] text-[#6E5B7E] leading-snug">
-                Chạy trên PC: <code class="px-1 py-0.5 rounded bg-[#FFFFFF] border border-[#F6D8F8] font-mono">pip install MetaTrader5 flask flask-cors</code> rồi <code class="px-1 py-0.5 rounded bg-[#FFFFFF] border border-[#F6D8F8] font-mono">python mt5_bridge.py</code> (bật nút <strong>Algo Trading</strong> màu xanh trên MT5).
+                Chạy trên PC: <code class="px-1 py-0.5 rounded bg-[#FFFFFF] border border-[#F6D8F8] font-mono">pip install MetaTrader5 flask flask-cors</code> rồi mở <code class="px-1 py-0.5 rounded bg-[#FFFFFF] border border-[#F6D8F8] font-mono">Bat_MT5_Bridge.bat</code> (bật nút <strong>Algo Trading</strong> màu xanh trên MT5).
               </p>
             </div>
           </section>
@@ -532,10 +547,10 @@
           </section>
         </div>
       </div>
-    </main>
+    </section>
 
     <!-- ==================== TAB 2: NHẬT KÝ ATAS X ==================== -->
-    <main id="panel-journal" class="tab-panel hidden space-y-5">
+    <section id="panel-journal" class="tab-panel hidden space-y-5">
       <!-- Form ghi lệnh nhanh -->
       <section class="card-pastel p-5 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
@@ -731,10 +746,10 @@
           </table>
         </div>
       </section>
-    </main>
+    </section>
 
     <!-- ==================== TAB 3: THỐNG KÊ & FIXED LOT ==================== -->
-    <main id="panel-stats" class="tab-panel hidden space-y-5">
+    <section id="panel-stats" class="tab-panel hidden space-y-5">
       <!-- Hàng 1: Fixed Lot Finder -->
       <section class="card-fixed-lot p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-start justify-between gap-3">
@@ -907,10 +922,10 @@
         <h3 class="text-sm font-extrabold text-[#2A1B38] mb-3">Hiệu suất theo Kỷ luật thực thi</h3>
         <div id="stats-discipline-row" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
       </section>
-    </main>
+    </section>
 
     <!-- ==================== TAB 4: QUẢN LÝ VỐN THE5ERS ==================== -->
-    <main id="panel-capital" class="tab-panel hidden space-y-5">
+    <section id="panel-capital" class="tab-panel hidden space-y-5">
       <!-- KHỐI 1: Cấu hình Gói thi The5ers & 3 Mốc Vốn -->
       <section class="card-pastel p-5 sm:p-6 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1143,7 +1158,284 @@
           </div>
         </section>
       </div>
-    </main>
+    </section>
+
+    <!-- ==================== TAB 5: CHARTS MT5 (GIAI ĐOẠN 2) ==================== -->
+    <section id="panel-chart" class="tab-panel hidden space-y-5">
+      <!-- Thanh công cụ biểu đồ trên cùng -->
+      <section class="card-pastel p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="flex items-center gap-2">
+            <span id="chart-status-dot" class="w-2.5 h-2.5 rounded-full bg-[#CBD5E1]"></span>
+            <span class="text-sm sm:text-base font-black text-[#2A1B38]">NAS100</span>
+            <span id="chart-source-badge" class="px-2.5 py-0.5 rounded-full bg-[#FDF4FE] border border-[#F6D8F8] text-[10px] font-extrabold text-[#6E5B7E]">Chưa kết nối MT5</span>
+          </div>
+
+          <!-- Khung giờ nến -->
+          <div class="inline-flex p-0.5 rounded-full bg-[#FDF4FE] border border-[#F6D8F8] gap-0.5 flex-wrap">
+            <button type="button" data-tf="M1" class="chart-tf-btn px-2.5 py-1 rounded-full text-[11px] font-mono font-extrabold cursor-pointer">M1</button>
+            <button type="button" data-tf="M2" class="chart-tf-btn px-2.5 py-1 rounded-full text-[11px] font-mono font-extrabold cursor-pointer">M2</button>
+            <button type="button" data-tf="M3" class="chart-tf-btn px-2.5 py-1 rounded-full text-[11px] font-mono font-extrabold cursor-pointer">M3</button>
+            <button type="button" data-tf="M5" class="chart-tf-btn px-2.5 py-1 rounded-full text-[11px] font-mono font-extrabold cursor-pointer">M5</button>
+            <button type="button" data-tf="M15" class="chart-tf-btn px-2.5 py-1 rounded-full text-[11px] font-mono font-extrabold cursor-pointer">M15</button>
+            <button type="button" data-tf="M30" class="chart-tf-btn px-2.5 py-1 rounded-full text-[11px] font-mono font-extrabold cursor-pointer">M30</button>
+            <button type="button" data-tf="H1" class="chart-tf-btn px-2.5 py-1 rounded-full text-[11px] font-mono font-extrabold cursor-pointer">H1</button>
+          </div>
+
+          <!-- Múi giờ trục X -->
+          <div class="inline-flex p-0.5 rounded-full bg-[#FDF4FE] border border-[#F6D8F8] gap-0.5">
+            <button type="button" data-tz="vn" class="chart-tz-btn px-2.5 py-1 rounded-full text-[10px] font-extrabold cursor-pointer">UTC+7 VN</button>
+            <button type="button" data-tz="mt5" class="chart-tz-btn px-2.5 py-1 rounded-full text-[10px] font-extrabold cursor-pointer">Giờ MT5</button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Giá Bid/Ask/Spread gọn -->
+          <div class="px-3 py-1.5 rounded-full bg-[#E8FAF9] border border-[#CFF1EF] font-mono text-[11px] font-extrabold text-[#0F5257] flex items-center gap-2 tabular-nums">
+            <span>BID <strong id="chart-bid">—</strong></span>
+            <span class="text-[#8EDCD7]">|</span>
+            <span>ASK <strong id="chart-ask">—</strong></span>
+            <span class="text-[#8EDCD7]">|</span>
+            <span class="text-[#BE79DF]">SP <strong id="chart-spread">—</strong></span>
+          </div>
+
+          <button id="btn-chart-vol-toggle" type="button" class="px-3 py-1.5 rounded-full bg-[#FDF4FE] border border-[#F6D8F8] text-[11px] font-extrabold text-[#2A1B38] hover:bg-[#FBCFFC] cursor-pointer">
+            Tick Vol: Bật
+          </button>
+          <button id="btn-chart-fit" type="button" class="px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#F6D8F8] text-[11px] font-bold text-[#6E5B7E] hover:text-[#2A1B38] hover:bg-[#FDF4FE] cursor-pointer">
+            Fit biểu đồ
+          </button>
+          <button id="btn-chart-reload" type="button" class="px-3 py-1.5 rounded-full bg-[#FFFFFF] border border-[#F6D8F8] text-[11px] font-bold text-[#6E5B7E] hover:text-[#2A1B38] hover:bg-[#FDF4FE] cursor-pointer">
+            Tải lại
+          </button>
+          <button id="btn-chart-connect" type="button" class="px-3.5 py-1.5 rounded-full bg-[#BE79DF] hover:bg-[#A65EC9] text-[#FFFFFF] text-[11px] font-extrabold shadow-xs transition-all cursor-pointer">
+            Kết nối MT5
+          </button>
+        </div>
+      </section>
+
+      <!-- Cảnh báo nếu cầu nối đang chạy bản cũ v1 -->
+      <div id="chart-v1-warning" class="hidden p-4 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] text-xs font-bold text-[#B45309] flex flex-wrap items-center justify-between gap-2">
+        <span>Cầu nối MT5 hiện tại đang chạy bản cũ (v1.0) chưa có cổng lấy nến. Hãy đóng cửa sổ đen cũ và mở lại file <code>Bat_MT5_Bridge.bat</code> để chạy bản v2.0!</span>
+        <button id="btn-chart-dl-v2" type="button" class="px-3 py-1.5 rounded-full bg-[#BE79DF] text-[#FFFFFF] text-[11px] font-extrabold cursor-pointer">Tải mt5_bridge.py v2.0</button>
+      </div>
+
+      <!-- Khối chính 2 cột: Biểu đồ (8/12) + Bảng Căn lệnh & Đồng bộ Tab 1 (4/12) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Cột trái: Biểu đồ tương tác -->
+        <section class="lg:col-span-8 card-pastel p-4 sm:p-5 space-y-3">
+          <!-- Thanh công cụ kéo thả SL/TP kiểu FX Blue -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#F6D8F8]">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button id="btn-plan-buy" type="button" class="px-3 py-1.5 rounded-xl bg-[#CFF1EF] hover:bg-[#b5eae6] text-[#0F5257] text-[11px] font-extrabold cursor-pointer">
+                + Khung BUY
+              </button>
+              <button id="btn-plan-sell" type="button" class="px-3 py-1.5 rounded-xl bg-[#FBCFFC] hover:bg-[#f3b6f5] text-[#2A1B38] text-[11px] font-extrabold cursor-pointer">
+                + Khung SELL
+              </button>
+              <button id="btn-plan-click-sl" type="button" class="px-3 py-1.5 rounded-xl bg-[#FFFFFF] hover:bg-[#FDF4FE] border border-[#F2D0F5] text-[#2A1B38] text-[11px] font-extrabold cursor-pointer">
+                Click đặt SL trên nến
+              </button>
+              <button id="btn-plan-clear" type="button" class="px-2.5 py-1.5 rounded-xl bg-[#FDF7FE] hover:bg-[#FFE4E6] text-[#6E5B7E] hover:text-[#BE123C] text-[11px] font-bold cursor-pointer">
+                Ẩn khung
+              </button>
+            </div>
+
+            <label class="inline-flex items-center gap-1.5 text-[11px] font-bold text-[#6E5B7E] cursor-pointer select-none">
+              <input id="chart-lock-rr" type="checkbox" checked class="w-3.5 h-3.5 accent-[#BE79DF] rounded cursor-pointer" />
+              <span>Khóa tỷ lệ R khi kéo SL</span>
+            </label>
+          </div>
+
+          <!-- Khung Canvas Biểu đồ + Overlay hướng dẫn -->
+          <div class="relative rounded-2xl overflow-hidden border border-[#F6D8F8] bg-[#FFFFFF]">
+            <div id="mt5-chart-container" class="w-full h-[460px] sm:h-[510px]"></div>
+
+            <!-- Thanh gợi ý thao tác kéo thả góc trên trái -->
+            <div id="chart-drag-hint" class="hidden pointer-events-none absolute top-2.5 left-3 z-10 px-2.5 py-1 rounded-full bg-[#FFFFFF]/90 border border-[#F6D8F8] shadow-xs text-[10px] font-bold text-[#6E5B7E]">
+              Kéo trực tiếp đường <span class="text-[#E11D48] font-extrabold">SL</span> hoặc <span class="text-[#0D9488] font-extrabold">TP</span> trên nến — tự tính Lot & đồng bộ Tab 1
+            </div>
+
+            <!-- Overlay khi chưa kết nối MT5 -->
+            <div id="chart-offline-overlay" class="absolute inset-0 z-20 flex flex-col items-center justify-center p-6 text-center bg-[#FFFFFF]/92 backdrop-blur-[2px]">
+              <div class="w-12 h-12 rounded-2xl bg-[#FDF4FE] border border-[#F6D8F8] flex items-center justify-center text-[#BE79DF] mb-3">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8M17 7h4v4" />
+                </svg>
+              </div>
+              <h3 class="text-base font-black text-[#2A1B38]">Biểu đồ Live NAS100 từ MT5 The5ers</h3>
+              <p class="text-xs text-[#6E5B7E] max-w-md mt-1.5 leading-relaxed">
+                Mở phần mềm <strong>MT5 The5ers</strong> trên PC và nháy đúp file <strong>Bat_MT5_Bridge.bat</strong>, sau đó bấm <strong>Kết nối MT5</strong> để nạp nến trực tiếp khớp từng 0.01 giá.
+              </p>
+              <div class="flex flex-wrap items-center justify-center gap-2.5 mt-4">
+                <button id="btn-overlay-connect" type="button" class="px-5 py-2.5 rounded-2xl bg-[#BE79DF] hover:bg-[#A65EC9] text-[#FFFFFF] text-xs font-extrabold shadow-md shadow-[#BE79DF]/30 cursor-pointer">
+                  Kết nối MT5 ngay
+                </button>
+                <button id="btn-overlay-demo" type="button" class="px-4 py-2.5 rounded-2xl bg-[#CFF1EF] hover:bg-[#b5eae6] text-[#0F5257] text-xs font-extrabold cursor-pointer">
+                  Xem thử biểu đồ mẫu (Demo kéo SL/TP)
+                </button>
+              </div>
+              <p class="text-[10px] text-[#6E5B7E] mt-3">
+                * Mẹo phối hợp chuẩn: Soi Footprint / Delta trên <strong>ATAS X</strong>, kéo SL/TP & bắn lệnh chuẩn xác tại đây.
+              </p>
+            </div>
+          </div>
+
+          <!-- Ghi chú chân biểu đồ -->
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#6E5B7E]">
+            <div class="flex flex-wrap items-center gap-3">
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-[#BE79DF] inline-block"></span> Entry dự kiến</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-[#E11D48] inline-block"></span> SL (kéo được)</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 bg-[#0D9488] inline-block"></span> TP (kéo được)</span>
+              <span class="inline-flex items-center gap-1"><span class="w-3 h-0.5 border-t-2 border-dashed border-[#7C3AED] inline-block"></span> Lệnh đang mở MT5</span>
+            </div>
+            <span id="chart-last-update" class="font-mono text-[10px]">Chưa có dữ liệu nến</span>
+          </div>
+        </section>
+
+        <!-- Cột phải (4/12): Bảng Căn lệnh trực tiếp & Đồng bộ Tab 1 -->
+        <section class="lg:col-span-4 card-pastel p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-black text-[#2A1B38]">Căn lệnh & Khớp trực tiếp</h3>
+              <p class="text-[11px] text-[#6E5B7E]">Đồng bộ 2 chiều với Tab 1 & Tab 4</p>
+            </div>
+            <span id="chart-lot-status" class="px-2.5 py-0.5 rounded-full bg-[#CFF1EF] text-[#0F5257] text-[10px] font-extrabold">An toàn</span>
+          </div>
+
+          <!-- Chọn chiều BUY / SELL -->
+          <div class="grid grid-cols-2 p-1 rounded-2xl bg-[#FDF4FE] border border-[#F6D8F8] gap-1">
+            <button type="button" data-cdir="BUY" class="chart-dir-btn py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer">BUY</button>
+            <button type="button" data-cdir="SELL" class="chart-dir-btn py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer">SELL</button>
+          </div>
+
+          <!-- Khối Lot lớn & Risk -->
+          <div class="p-3.5 rounded-2xl bg-gradient-to-br from-[#FDF7FE] to-[#E8FAF9] border border-[#F6D8F8] space-y-2.5">
+            <div class="flex items-baseline justify-between gap-2">
+              <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#6E5B7E]">Số Lot đồng bộ</span>
+              <span id="chart-risk-summary" class="text-[11px] font-mono font-bold text-[#6E5B7E]">Risk: $0.00</span>
+            </div>
+            <div class="flex items-baseline justify-between gap-2">
+              <div class="flex items-baseline gap-1.5">
+                <span id="chart-out-lot" class="text-4xl font-mono font-black text-[#2A1B38] tabular-nums">0.00</span>
+                <span class="text-xs font-extrabold text-[#6E5B7E]">LOT</span>
+              </div>
+              <div class="text-right font-mono">
+                <div id="chart-out-loss" class="text-xs font-extrabold text-[#BE123C] tabular-nums">-$0.00</div>
+                <div id="chart-out-rr-profit" class="text-xs font-extrabold text-[#0F5257] tabular-nums">+$0.00 (3.0R)</div>
+              </div>
+            </div>
+
+            <!-- Chọn nhanh Risk -->
+            <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-[#F6D8F8]/80">
+              <span class="text-[10px] font-bold text-[#6E5B7E] mr-0.5">Risk nhanh:</span>
+              <button type="button" data-crisk-pct="0.25" class="chart-qrisk-btn px-2 py-0.5 rounded-full bg-[#FFFFFF] hover:bg-[#FBCFFC] border border-[#F2D0F5] text-[10px] font-mono font-extrabold text-[#2A1B38] cursor-pointer">0.25%</button>
+              <button type="button" data-crisk-pct="0.5" class="chart-qrisk-btn px-2 py-0.5 rounded-full bg-[#FFFFFF] hover:bg-[#FBCFFC] border border-[#F2D0F5] text-[10px] font-mono font-extrabold text-[#2A1B38] cursor-pointer">0.5%</button>
+              <button id="btn-chart-safe-risk" type="button" class="px-2.5 py-0.5 rounded-full bg-[#CFF1EF] hover:bg-[#b5eae6] text-[10px] font-extrabold text-[#0F5257] cursor-pointer">Risk Tab 4</button>
+            </div>
+          </div>
+
+          <!-- 3 Ô giá Entry / SL / TP đồng bộ 2 chiều với đường kéo -->
+          <div class="space-y-2.5">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[10px] font-extrabold uppercase text-[#6E5B7E] mb-1">Entry dự kiến (Live)</label>
+                <input id="chart-entry-input" type="text" readonly class="w-full px-3 py-2 rounded-xl bg-[#FDF7FE] border border-[#F6D8F8] text-xs font-mono font-extrabold text-[#6E5B7E] tabular-nums" value="—" />
+              </div>
+              <div>
+                <label class="block text-[10px] font-extrabold uppercase text-[#6E5B7E] mb-1">Khoảng cách SL</label>
+                <input id="chart-sldist-display" type="text" readonly class="w-full px-3 py-2 rounded-xl bg-[#E8FAF9] border border-[#CFF1EF] text-xs font-mono font-extrabold text-[#0F5257] tabular-nums" value="0.0 giá" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="chart-sl-input" class="block text-[10px] font-extrabold uppercase text-[#BE123C] mb-1">Giá SL (Kéo hoặc nhập)</label>
+                <input id="chart-sl-input" type="number" step="0.25" class="input-pastel w-full px-3 py-2 text-xs font-mono font-extrabold border-[#FDA4AF] tabular-nums" />
+              </div>
+              <div>
+                <label for="chart-tp-input" class="block text-[10px] font-extrabold uppercase text-[#0F5257] mb-1">Giá TP (0 = Không TP)</label>
+                <input id="chart-tp-input" type="number" step="0.25" class="input-pastel w-full px-3 py-2 text-xs font-mono font-extrabold border-[#8EDCD7] tabular-nums" />
+              </div>
+            </div>
+
+            <!-- Chọn nhanh tỷ lệ TP -->
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[10px] font-extrabold uppercase text-[#6E5B7E]">Đặt nhanh TP:</span>
+              <div class="inline-flex p-0.5 rounded-full bg-[#FDF4FE] border border-[#F6D8F8] gap-0.5">
+                <button type="button" data-chart-tpr="0" class="chart-tpr-btn px-2.5 py-1 rounded-full text-[10px] font-extrabold cursor-pointer">Không</button>
+                <button type="button" data-chart-tpr="2" class="chart-tpr-btn px-2.5 py-1 rounded-full text-[10px] font-extrabold cursor-pointer">2R</button>
+                <button type="button" data-chart-tpr="3" class="chart-tpr-btn px-2.5 py-1 rounded-full text-[10px] font-extrabold cursor-pointer">3R</button>
+                <button type="button" data-chart-tpr="4" class="chart-tpr-btn px-2.5 py-1 rounded-full text-[10px] font-extrabold cursor-pointer">4R</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cảnh báo hàng rào an toàn The5ers -->
+          <div id="chart-guardrail-banner" class="hidden px-3 py-2 rounded-xl bg-[#FFF1F2] border border-[#FECDD3] text-[11px] font-bold text-[#BE123C]"></div>
+
+          <!-- Nút Bắn lệnh trực tiếp sang MT5 -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button id="btn-chart-sell" type="button" class="py-3 px-3 rounded-2xl bg-[#BE79DF] hover:bg-[#A65EC9] text-[#FFFFFF] shadow-md shadow-[#BE79DF]/30 transition-all cursor-pointer active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed">
+              <div id="btn-chart-sell-title" class="text-xs sm:text-sm font-black">SELL MARKET</div>
+              <div id="btn-chart-sell-sub" class="text-[10px] font-mono opacity-95 mt-0.5 tabular-nums">0.00 Lot</div>
+            </button>
+            <button id="btn-chart-buy" type="button" class="py-3 px-3 rounded-2xl bg-[#CFF1EF] hover:bg-[#b5eae6] border-[1.5px] border-[#8EDCD7] text-[#0F5257] shadow-sm transition-all cursor-pointer active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed">
+              <div id="btn-chart-buy-title" class="text-xs sm:text-sm font-black">BUY MARKET</div>
+              <div id="btn-chart-buy-sub" class="text-[10px] font-mono opacity-90 mt-0.5 tabular-nums">0.00 Lot</div>
+            </button>
+          </div>
+
+          <div id="chart-exec-feedback" class="px-3 py-2 rounded-xl bg-[#FDF7FE] border border-[#F6D8F8] text-[11px] font-mono text-[#6E5B7E]">
+            Kết nối MT5 Live để bắn lệnh theo đúng mức giá SL/TP bạn kéo trên nến.
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-chart-copy-lot" type="button" class="py-2 px-3 rounded-xl bg-[#FDF4FE] hover:bg-[#FBCFFC] border border-[#F6D8F8] text-[11px] font-extrabold text-[#2A1B38] cursor-pointer">
+              Sao chép Lot
+            </button>
+            <button id="btn-chart-quick-log" type="button" class="py-2 px-3 rounded-xl bg-[#E8FAF9] hover:bg-[#CFF1EF] text-[11px] font-extrabold text-[#0F5257] cursor-pointer">
+              + Lưu Nhật ký
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- Khối dưới cùng: Vị thế đang chạy trên MT5 (Open Positions) -->
+      <section class="card-pastel overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-[#F6D8F8] flex flex-wrap items-center justify-between gap-2.5 bg-[#FDF7FE]/70">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h3 class="text-sm sm:text-base font-black text-[#2A1B38]">Vị thế NAS100 đang mở trên MT5 (Positions)</h3>
+            <span id="pos-count-pill" class="px-2.5 py-0.5 rounded-full bg-[#FFFFFF] border border-[#F6D8F8] text-[11px] font-mono font-extrabold text-[#6E5B7E]">0 lệnh</span>
+            <span id="pos-total-pnl" class="px-2.5 py-0.5 rounded-full bg-[#E8FAF9] text-[11px] font-mono font-extrabold text-[#0F5257]">Floating PnL: $0.00</span>
+          </div>
+          <button id="btn-refresh-positions" type="button" class="px-3 py-1.5 rounded-full bg-[#FFFFFF] hover:bg-[#FDF4FE] border border-[#F6D8F8] text-[11px] font-bold text-[#6E5B7E] cursor-pointer">
+            Làm mới vị thế
+          </button>
+        </div>
+
+        <div id="positions-empty" class="p-6 text-center text-xs font-medium text-[#6E5B7E]">
+          Chưa có lệnh NAS100 nào đang mở trên MT5 (hoặc chưa bật kết nối MT5 Bridge).
+        </div>
+
+        <div id="positions-table-wrap" class="hidden overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="bg-[#FDF7FE] border-b border-[#F6D8F8] text-[10px] font-extrabold uppercase tracking-wider text-[#6E5B7E]">
+                <th class="py-2.5 px-4">Ticket</th>
+                <th class="py-2.5 px-3">Chiều & Lot</th>
+                <th class="py-2.5 px-3">Entry → Hiện tại</th>
+                <th class="py-2.5 px-3">Stop Loss</th>
+                <th class="py-2.5 px-3">Take Profit</th>
+                <th class="py-2.5 px-3 text-right">PnL Đang chạy</th>
+                <th class="py-2.5 px-4 text-right">Quản lý nhanh</th>
+              </tr>
+            </thead>
+            <tbody id="positions-table-body" class="divide-y divide-[#F6D8F8]/70 font-mono"></tbody>
+          </table>
+        </div>
+      </section>
+    </section>
   </div>
 
   <!-- ==================== MODAL CÀI ĐẶT THE5ERS ==================== -->
@@ -1206,6 +1498,7 @@
     'use strict';
 
     const STORAGE_KEY = 'the5ers_nas100_atasx_v4';
+    const VN_TZ_OFFSET_SEC = 7 * 3600;
 
     const THE5ERS_PRESETS = {
       hs1_8:  { targetPct: 8,  maxLossPct: 10, dailyPct: 5, minDays: 3 },
@@ -1287,6 +1580,13 @@
         autoLogTrade: true,
         safeConfirm: true,
       },
+      chart: {
+        timeframe: 'M1',
+        tzMode: 'vn',
+        showVolume: true,
+        lockRR: true,
+        planVisible: true,
+      },
       journal: [],
     };
 
@@ -1301,6 +1601,7 @@
 
     // Trạng thái kết nối MT5 Bridge Live
     let mt5Connected = false;
+    let mt5BridgeVersion = '1.0';
     let mt5PollTimer = null;
     let mt5Busy = false;
     let mt5CooldownUntil = 0;
@@ -1313,11 +1614,40 @@
       spread: 0,
       balance: 0,
       equity: 0,
+      profit: 0,
       freeMargin: 0,
       server: '',
       login: '',
       digits: 2,
+      brokerOffsetSec: 7200,
     };
+
+    // Trạng thái Tab 5: Charts MT5 & Positions
+    let chartApi = null;
+    let candleSeries = null;
+    let volumeSeries = null;
+    let chartResizeObserver = null;
+    let chartRawCandles = []; // { time: utcSec, open, high, low, close, volume }
+    let chartLastPlottedTime = 0;
+    let chartDemoMode = false;
+    let chartDemoTimer = null;
+    let chartPollTimer = null;
+    let chartPosPollTimer = null;
+    let chartPositions = [];
+    let chartPositionLines = [];
+    let posPendingCloseTicket = null;
+    let posPendingCloseTimer = null;
+
+    // Kế hoạch SL/TP trên biểu đồ
+    let chartPlan = {
+      visible: true,
+      slPrice: 0,
+      tpPrice: 0,
+      userDragged: false,
+      clickPlaceSlMode: false,
+      dragTarget: null, // 'sl' | 'tp' | null
+    };
+    let planLines = { entry: null, sl: null, tp: null };
 
     let formState = {
       direction: 'BUY',
@@ -1389,7 +1719,6 @@
     function calcStreakProb(lossProb, streakLen, numTrades) {
       if (lossProb <= 0) return 0;
       if (lossProb >= 1) return 100;
-      // Dynamic programming cho xác suất gặp ít nhất 1 chuỗi k lệnh thua liên tiếp trong n lệnh
       let dp = new Array(streakLen + 1).fill(0);
       dp[0] = 1;
       const winProb = 1 - lossProb;
@@ -1418,9 +1747,7 @@
         const ok = document.execCommand('copy');
         document.body.removeChild(ta);
         if (ok) return true;
-      } catch (e) {
-        // Bỏ qua lỗi execCommand, thử clipboard API nếu có
-      }
+      } catch (e) {}
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(String(text)).catch(() => {});
         return true;
@@ -1438,7 +1765,7 @@
       toastTimer = setTimeout(() => {
         el.classList.remove('opacity-100', 'translate-y-0');
         el.classList.add('opacity-0', 'translate-y-2');
-      }, 2200);
+      }, 2400);
     }
 
     // ==================== LƯU TRỮ DỮ LIỆU ====================
@@ -1481,6 +1808,7 @@
           calc: { ...DEFAULT_DATA.calc, ...(p.calc || {}) },
           capital: { ...DEFAULT_DATA.capital, ...(p.capital || {}) },
           bridge: { ...DEFAULT_DATA.bridge, ...(p.bridge || {}) },
+          chart: { ...DEFAULT_DATA.chart, ...(p.chart || {}) },
           journal: Array.isArray(p.journal) ? p.journal.map(normalizeTrade) : [],
         };
       } catch (e) {
@@ -1491,9 +1819,7 @@
     function saveData() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-      } catch (e) {
-        // Bỏ qua nếu bộ nhớ đầy
-      }
+      } catch (e) {}
     }
 
     // ==================== LOGIC QUẢN LÝ VỐN (TAB 4 CORE) ====================
@@ -1512,29 +1838,25 @@
       const targetBal = init * (1 + targetPct / 100);
       const buffer = Math.max(0, curr - floor);
       const bufferPctOfMax = maxLossUSD > 0 ? (buffer / maxLossUSD) * 100 : 0;
-      const ddPct = ((curr - init) / init) * 100; // âm nếu đang lỗ
+      const ddPct = ((curr - init) / init) * 100;
       const toPassUSD = Math.max(0, targetBal - curr);
       const toPassPct = (toPassUSD / init) * 100;
 
-      // Sàn lỗ ngày The5ers
       const dailyLimitUSD = dailyPct > 0 ? dayStart * (dailyPct / 100) : 0;
       const dailyFloor = dailyPct > 0 ? dayStart - dailyLimitUSD : 0;
       const dailyLeftUSD = dailyPct > 0 ? Math.max(0, curr - dailyFloor) : buffer;
 
-      // Thống kê phiên hôm nay từ Nhật ký
       const today = getTodayDatePrefix();
       const todayClosed = appData.journal.filter((t) => (t.datetime || '').startsWith(today) && t.result !== 'Đang chạy');
       const todayPnL = todayClosed.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
       const todayLoss = todayPnL < 0 ? Math.abs(todayPnL) : 0;
 
-      // Đếm lệnh thua liên tiếp gần nhất hôm nay
       let consecLosses = 0;
       for (let i = 0; i < todayClosed.length; i++) {
         if (todayClosed[i].result === 'Loss') consecLosses++;
         else break;
       }
 
-      // Đếm số ngày có lãi >= 0.5% vốn gốc từ Nhật ký
       const dayPnLMap = {};
       appData.journal.forEach((t) => {
         if (t.result === 'Đang chạy') return;
@@ -1546,7 +1868,6 @@
       const autoProfitDays = Object.values(dayPnLMap).filter((v) => v >= minDayThreshold).length;
       const profitDays = Math.max(0, autoProfitDays + (Number(c.manualProfitDaysOffset) || 0));
 
-      // Phân vùng trạng thái (Anti-Blowup 4 Zones)
       const bufferPctOfInit = (buffer / init) * 100;
       let zoneId = 'safe';
       if (ddPct >= 2) zoneId = 'profit';
@@ -1634,7 +1955,6 @@
       }
       let finalLot = floorToStep(rawLot, s.volStep);
 
-      // Kiểm tra giới hạn khối lượng & Margin
       const priceRef = c.slMode === 'price' && Number(c.entryPrice) > 0 ? Number(c.entryPrice) : (Number(s.priceEst) || 26850);
       const marginPerLot = (priceRef * dollarPerPoint) / Math.max(1, Number(s.leverage) || 30);
       const maxLotByMargin = marginPerLot > 0 ? floorToStep((cap.curr * 0.9) / marginPerLot, s.volStep) : s.volMax;
@@ -1714,7 +2034,6 @@
         document.getElementById(`out-tp-${mult}r-pts`).textContent = `+${pts.toFixed(1)} giá`;
       });
 
-      // Cập nhật khung Theo dõi phiên hôm nay
       const personalCapUSD = cap.init * ((Number(appData.capital.personalDailyPct) || 2) / 100);
       const maxConsec = Math.max(1, Number(appData.capital.maxConsecLosses) || 3);
       const consecBadge = document.getElementById('sess-consec-badge');
@@ -1735,33 +2054,54 @@
       pBar.style.width = `${pctUsed}%`;
       pBar.className = `h-full rounded-full transition-all duration-300 ${pctUsed >= 90 ? 'bg-[#BE123C]' : 'bg-[#BE79DF]'}`;
 
-      updateMt5OrderButtons(finalLot, effSL, actualLoss, warningMsg, cap);
-
-      return { finalLot, actualLoss, effSL, rawSL, direction: c.direction };
+      const resultObj = { finalLot, actualLoss, effSL, rawSL, direction: c.direction, statusText, statusCls, warningMsg, targetRiskUSD, targetRiskPct };
+      updateMt5OrderButtons(resultObj, cap);
+      updateChartOrderPanel(resultObj, cap);
+      return resultObj;
     }
 
-    // ==================== MT5 LOCAL BRIDGE (GIAI ĐOẠN 1) ====================
+    // ==================== MT5 LOCAL BRIDGE (v2.0 — CHARTS + POSITIONS + ORDER) ====================
     function buildBridgePythonScript() {
       const b = appData.bridge;
       const safeToken = String(b.token || '123456').replace(/"/g, '');
       const safeDev = Math.max(5, parseInt(b.deviation, 10) || 50);
       return [
-        '# mt5_bridge.py — Cau noi cuc bo Web <-> MT5 The5ers (NAS100)',
+        '# mt5_bridge.py — Cau noi cuc bo Web <-> MT5 The5ers (NAS100) [v2.0: Charts + Positions + Modify/Close]',
         '# Cai thu vien 1 lan: pip install MetaTrader5 flask flask-cors',
-        '# Chay: python mt5_bridge.py',
+        '# Chay: py -3.12 mt5_bridge.py',
         '',
+        'import datetime',
         'import time',
         'import MetaTrader5 as mt5',
         'from flask import Flask, request, jsonify',
         'from flask_cors import CORS',
         '',
         'app = Flask(__name__)',
-        'CORS(app)',
+        'CORS(app, resources={r"/*": {"origins": "*"}}, allow_headers=["Content-Type", "X-Bridge-Token"], methods=["GET", "POST", "OPTIONS"])',
         '',
         'SYMBOL = "NAS100"',
         `API_TOKEN = "${safeToken}"`,
         `DEFAULT_DEVIATION = ${safeDev}`,
         'MAGIC_NUMBER = 202612',
+        'BRIDGE_VERSION = "2.0"',
+        '',
+        'TIMEFRAME_MAP = {',
+        '    "M1": mt5.TIMEFRAME_M1, "M2": mt5.TIMEFRAME_M2, "M3": mt5.TIMEFRAME_M3,',
+        '    "M5": mt5.TIMEFRAME_M5, "M15": mt5.TIMEFRAME_M15, "M30": mt5.TIMEFRAME_M30,',
+        '    "H1": mt5.TIMEFRAME_H1, "H4": mt5.TIMEFRAME_H4,',
+        '}',
+        '_last_live_broker_offset = None',
+        '',
+        '@app.after_request',
+        'def add_pna_headers(resp):',
+        '    resp.headers["Access-Control-Allow-Private-Network"] = "true"',
+        '    resp.headers["Cache-Control"] = "no-store"',
+        '    return resp',
+        '',
+        'def check_auth():',
+        '    if request.headers.get("X-Bridge-Token", "") != API_TOKEN:',
+        '        return jsonify({"ok": False, "error": "Sai ma PIN Bridge Token"}), 401',
+        '    return None',
         '',
         'def ensure_mt5():',
         '    if not mt5.initialize():',
@@ -1771,113 +2111,187 @@
         '    return True, "OK"',
         '',
         'def get_filling_mode(symbol_info):',
-        '    filling = symbol_info.filling_mode',
-        '    if filling & 2:',
-        '        return mt5.ORDER_FILLING_IOC',
-        '    if filling & 1:',
-        '        return mt5.ORDER_FILLING_FOK',
+        '    f = symbol_info.filling_mode',
+        '    if f & 2: return mt5.ORDER_FILLING_IOC',
+        '    if f & 1: return mt5.ORDER_FILLING_FOK',
         '    return mt5.ORDER_FILLING_RETURN',
+        '',
+        'def estimate_default_eet_offset():',
+        '    now_utc = datetime.datetime.now(datetime.timezone.utc)',
+        '    y = now_utc.year',
+        '    mar1 = datetime.datetime(y, 3, 1, 7, 0, tzinfo=datetime.timezone.utc)',
+        '    dst_start = mar1 + datetime.timedelta(days=(6 - mar1.weekday()) % 7 + 7)',
+        '    nov1 = datetime.datetime(y, 11, 1, 6, 0, tzinfo=datetime.timezone.utc)',
+        '    dst_end = nov1 + datetime.timedelta(days=(6 - nov1.weekday()) % 7)',
+        '    return 10800 if dst_start <= now_utc < dst_end else 7200',
+        '',
+        'def detect_broker_offset(tick):',
+        '    global _last_live_broker_offset',
+        '    if tick is not None and getattr(tick, "time", 0) > 0:',
+        '        diff = float(tick.time) - time.time()',
+        '        if abs(diff) <= 14 * 3600:',
+        '            _last_live_broker_offset = int(round(diff / 1800.0) * 1800)',
+        '            return _last_live_broker_offset',
+        '    return _last_live_broker_offset if _last_live_broker_offset is not None else estimate_default_eet_offset()',
         '',
         '@app.route("/status", methods=["GET"])',
         'def status():',
-        '    token = request.headers.get("X-Bridge-Token", "")',
-        '    if token != API_TOKEN:',
-        '        return jsonify({"ok": False, "error": "Sai ma PIN Bridge Token"}), 401',
+        '    err = check_auth()',
+        '    if err: return err',
         '    ok, msg = ensure_mt5()',
-        '    if not ok:',
-        '        return jsonify({"ok": False, "error": msg}), 500',
-        '    acc = mt5.account_info()',
-        '    tick = mt5.symbol_info_tick(SYMBOL)',
-        '    sym = mt5.symbol_info(SYMBOL)',
+        '    if not ok: return jsonify({"ok": False, "error": msg}), 500',
+        '    acc, tick, sym = mt5.account_info(), mt5.symbol_info_tick(SYMBOL), mt5.symbol_info(SYMBOL)',
         '    if not acc or not tick or not sym:',
         '        return jsonify({"ok": False, "error": "Chua lay duoc du lieu gia/tai khoan"}), 500',
         '    return jsonify({',
-        '        "ok": True,',
-        '        "symbol": SYMBOL,',
-        '        "balance": round(acc.balance, 2),',
-        '        "equity": round(acc.equity, 2),',
-        '        "free_margin": round(acc.margin_free, 2),',
-        '        "bid": round(tick.bid, sym.digits),',
-        '        "ask": round(tick.ask, sym.digits),',
-        '        "spread": round(tick.ask - tick.bid, sym.digits),',
-        '        "digits": sym.digits,',
-        '        "server": acc.server,',
-        '        "login": acc.login,',
-        '        "time": int(time.time())',
+        '        "ok": True, "version": BRIDGE_VERSION, "capabilities": ["candles", "positions", "modify", "close"],',
+        '        "symbol": SYMBOL, "balance": round(acc.balance, 2), "equity": round(acc.equity, 2),',
+        '        "profit": round(acc.profit, 2), "free_margin": round(acc.margin_free, 2),',
+        '        "bid": round(tick.bid, sym.digits), "ask": round(tick.ask, sym.digits),',
+        '        "spread": round(tick.ask - tick.bid, sym.digits), "digits": sym.digits,',
+        '        "point": sym.point, "stops_level": sym.trade_stops_level,',
+        '        "broker_offset_sec": detect_broker_offset(tick), "server": acc.server, "login": acc.login, "time": int(time.time())',
         '    })',
+        '',
+        '@app.route("/candles", methods=["GET"])',
+        'def get_candles():',
+        '    err = check_auth()',
+        '    if err: return err',
+        '    ok, msg = ensure_mt5()',
+        '    if not ok: return jsonify({"ok": False, "error": msg}), 500',
+        '    tf_name = str(request.args.get("tf", "M1")).upper()',
+        '    tf_const = TIMEFRAME_MAP.get(tf_name)',
+        '    if tf_const is None: return jsonify({"ok": False, "error": f"Khung gio khong ho tro: {tf_name}"}), 400',
+        '    count = max(10, min(1500, int(request.args.get("count", 400))))',
+        '    sym, tick = mt5.symbol_info(SYMBOL), mt5.symbol_info_tick(SYMBOL)',
+        '    rates = mt5.copy_rates_from_pos(SYMBOL, tf_const, 0, count)',
+        '    if sym is None or rates is None or len(rates) == 0:',
+        '        return jsonify({"ok": False, "error": f"Khong lay duoc nen {SYMBOL}: {mt5.last_error()}"}), 500',
+        '    digits, offset, candles, last_t = sym.digits, detect_broker_offset(tick), [], -1',
+        '    for r in rates:',
+        '        utc_t = int(r["time"]) - offset',
+        '        if utc_t <= last_t: continue',
+        '        last_t = utc_t',
+        '        candles.append({"time": utc_t, "open": round(float(r["open"]), digits), "high": round(float(r["high"]), digits), "low": round(float(r["low"]), digits), "close": round(float(r["close"]), digits), "volume": int(r["tick_volume"])})',
+        '    return jsonify({"ok": True, "symbol": SYMBOL, "tf": tf_name, "digits": digits, "broker_offset_sec": offset, "bid": round(tick.bid, digits) if tick else 0.0, "ask": round(tick.ask, digits) if tick else 0.0, "spread": round(tick.ask - tick.bid, digits) if tick else 0.0, "candles": candles})',
+        '',
+        '@app.route("/positions", methods=["GET"])',
+        'def get_positions():',
+        '    err = check_auth()',
+        '    if err: return err',
+        '    ok, msg = ensure_mt5()',
+        '    if not ok: return jsonify({"ok": False, "error": msg}), 500',
+        '    sym, tick = mt5.symbol_info(SYMBOL), mt5.symbol_info_tick(SYMBOL)',
+        '    digits, offset = (sym.digits if sym else 2), detect_broker_offset(tick)',
+        '    raw = mt5.positions_get(symbol=SYMBOL) or []',
+        '    positions = [{"ticket": int(p.ticket), "symbol": p.symbol, "side": "BUY" if p.type == mt5.POSITION_TYPE_BUY else "SELL", "volume": round(float(p.volume), 2), "price_open": round(float(p.price_open), digits), "price_current": round(float(p.price_current), digits), "sl": round(float(p.sl), digits) if p.sl else 0.0, "tp": round(float(p.tp), digits) if p.tp else 0.0, "profit": round(float(p.profit), 2), "swap": round(float(p.swap), 2), "time": int(p.time) - offset, "magic": int(p.magic), "comment": p.comment or ""} for p in raw]',
+        '    return jsonify({"ok": True, "symbol": SYMBOL, "digits": digits, "positions": positions})',
         '',
         '@app.route("/order", methods=["POST"])',
         'def place_order():',
-        '    token = request.headers.get("X-Bridge-Token", "")',
-        '    if token != API_TOKEN:',
-        '        return jsonify({"ok": False, "error": "Sai ma PIN Bridge Token"}), 401',
+        '    err = check_auth()',
+        '    if err: return err',
         '    ok, msg = ensure_mt5()',
-        '    if not ok:',
-        '        return jsonify({"ok": False, "error": msg}), 500',
-        '    data = request.get_json(force=True)',
-        '    side = str(data.get("side", "")).upper()',
-        '    lot = float(data.get("lot", 0))',
-        '    sl_dist = float(data.get("sl_distance", 0))',
-        '    tp_r = float(data.get("tp_r", 0))',
-        '    deviation = int(data.get("deviation", DEFAULT_DEVIATION))',
-        '    comment = str(data.get("comment", "WebNAS100"))[:31]',
-        '    if side not in ("BUY", "SELL"):',
-        '        return jsonify({"ok": False, "error": "Chieu lenh phai la BUY hoac SELL"}), 400',
-        '    if sl_dist <= 0:',
-        '        return jsonify({"ok": False, "error": "Khoang cach SL phai lon hon 0"}), 400',
-        '    sym = mt5.symbol_info(SYMBOL)',
-        '    tick = mt5.symbol_info_tick(SYMBOL)',
-        '    if not sym or not tick:',
-        '        return jsonify({"ok": False, "error": "Khong lay duoc thong so NAS100"}), 500',
+        '    if not ok: return jsonify({"ok": False, "error": msg}), 500',
+        '    d = request.get_json(force=True)',
+        '    side = str(d.get("side", "")).upper()',
+        '    lot = float(d.get("lot", 0))',
+        '    sl_dist, sl_in = float(d.get("sl_distance", 0) or 0), float(d.get("sl_price", 0) or 0)',
+        '    tp_r, tp_in = float(d.get("tp_r", 0) or 0), float(d.get("tp_price", 0) or 0)',
+        '    deviation = int(d.get("deviation", DEFAULT_DEVIATION))',
+        '    comment = str(d.get("comment", "WebNAS100"))[:31]',
+        '    if side not in ("BUY", "SELL"): return jsonify({"ok": False, "error": "Chieu lenh phai la BUY hoac SELL"}), 400',
+        '    sym, tick = mt5.symbol_info(SYMBOL), mt5.symbol_info_tick(SYMBOL)',
+        '    if not sym or not tick: return jsonify({"ok": False, "error": "Khong lay duoc thong so NAS100"}), 500',
         '    step = sym.volume_step',
         '    lot = round(int((lot + 1e-12) / step) * step, 2)',
-        '    if lot < sym.volume_min or lot > sym.volume_max:',
-        '        return jsonify({"ok": False, "error": f"Lot {lot} ngoai gioi han ({sym.volume_min}-{sym.volume_max})"}), 400',
-        '    digits = sym.digits',
+        '    if lot < sym.volume_min or lot > sym.volume_max: return jsonify({"ok": False, "error": f"Lot {lot} ngoai gioi han"}), 400',
+        '    digits, min_stop = sym.digits, sym.trade_stops_level * sym.point',
         '    if side == "BUY":',
-        '        order_type = mt5.ORDER_TYPE_BUY',
-        '        price = tick.ask',
-        '        sl = round(price - sl_dist, digits)',
-        '        tp = round(price + sl_dist * tp_r, digits) if tp_r > 0 else 0.0',
+        '        order_type, price = mt5.ORDER_TYPE_BUY, tick.ask',
+        '        sl = round(sl_in, digits) if sl_in > 0 else round(price - sl_dist, digits)',
+        '        if sl >= price - min_stop: return jsonify({"ok": False, "error": f"SL ({sl}) phai thap hon ASK ({price})"}), 400',
+        '        eff_sl = price - sl',
+        '        tp = round(tp_in, digits) if tp_in > 0 else (round(price + eff_sl * tp_r, digits) if tp_r > 0 else 0.0)',
+        '        if tp > 0 and tp <= price + min_stop: return jsonify({"ok": False, "error": f"TP ({tp}) phai cao hon ASK ({price})"}), 400',
         '    else:',
-        '        order_type = mt5.ORDER_TYPE_SELL',
-        '        price = tick.bid',
-        '        sl = round(price + sl_dist, digits)',
-        '        tp = round(price - sl_dist * tp_r, digits) if tp_r > 0 else 0.0',
-        '    req = {',
-        '        "action": mt5.TRADE_ACTION_DEAL,',
-        '        "symbol": SYMBOL,',
-        '        "volume": lot,',
-        '        "type": order_type,',
-        '        "price": price,',
-        '        "sl": sl,',
-        '        "tp": tp,',
-        '        "deviation": deviation,',
-        '        "magic": MAGIC_NUMBER,',
-        '        "comment": comment,',
-        '        "type_time": mt5.ORDER_TIME_GTC,',
-        '        "type_filling": get_filling_mode(sym),',
-        '    }',
-        '    result = mt5.order_send(req)',
-        '    if result is None:',
-        '        return jsonify({"ok": False, "error": f"order_send loi: {mt5.last_error()}"}), 500',
-        '    if result.retcode != mt5.TRADE_RETCODE_DONE:',
-        '        return jsonify({"ok": False, "retcode": result.retcode, "error": f"MT5 tu choi: {result.comment} ({result.retcode})"}), 400',
-        '    return jsonify({',
-        '        "ok": True,',
-        '        "ticket": result.order,',
-        '        "side": side,',
-        '        "lot": result.volume,',
-        '        "price": result.price,',
-        '        "sl": sl,',
-        '        "tp": tp,',
-        '        "retcode": result.retcode',
-        '    })',
+        '        order_type, price = mt5.ORDER_TYPE_SELL, tick.bid',
+        '        sl = round(sl_in, digits) if sl_in > 0 else round(price + sl_dist, digits)',
+        '        if sl <= price + min_stop: return jsonify({"ok": False, "error": f"SL ({sl}) phai cao hon BID ({price})"}), 400',
+        '        eff_sl = sl - price',
+        '        tp = round(tp_in, digits) if tp_in > 0 else (round(price - eff_sl * tp_r, digits) if tp_r > 0 else 0.0)',
+        '        if tp > 0 and tp >= price - min_stop: return jsonify({"ok": False, "error": f"TP ({tp}) phai thap hon BID ({price})"}), 400',
+        '    req = {"action": mt5.TRADE_ACTION_DEAL, "symbol": SYMBOL, "volume": lot, "type": order_type, "price": price, "sl": sl, "tp": tp, "deviation": deviation, "magic": MAGIC_NUMBER, "comment": comment, "type_time": mt5.ORDER_TIME_GTC, "type_filling": get_filling_mode(sym)}',
+        '    res = mt5.order_send(req)',
+        '    if res is None: return jsonify({"ok": False, "error": f"order_send loi: {mt5.last_error()}"}), 500',
+        '    if res.retcode != mt5.TRADE_RETCODE_DONE: return jsonify({"ok": False, "retcode": res.retcode, "error": f"MT5 tu choi: {res.comment} ({res.retcode})"}), 400',
+        '    return jsonify({"ok": True, "ticket": res.order, "side": side, "lot": res.volume, "price": res.price, "sl": sl, "tp": tp, "retcode": res.retcode})',
+        '',
+        '@app.route("/modify", methods=["POST"])',
+        'def modify_position():',
+        '    err = check_auth()',
+        '    if err: return err',
+        '    ok, msg = ensure_mt5()',
+        '    if not ok: return jsonify({"ok": False, "error": msg}), 500',
+        '    d = request.get_json(force=True)',
+        '    ticket = int(d.get("ticket", 0) or 0)',
+        '    pos_list = mt5.positions_get(ticket=ticket)',
+        '    if not pos_list: return jsonify({"ok": False, "error": f"Khong tim thay lenh #{ticket}"}), 404',
+        '    pos = pos_list[0]',
+        '    sym, tick = mt5.symbol_info(pos.symbol), mt5.symbol_info_tick(pos.symbol)',
+        '    digits, min_stop = sym.digits, max(sym.trade_stops_level * sym.point, sym.point)',
+        '    if str(d.get("action_mode", "")).lower() == "be":',
+        '        be_off = float(d.get("be_offset", 0) or 0)',
+        '        if pos.type == mt5.POSITION_TYPE_BUY:',
+        '            new_sl = round(pos.price_open + be_off, digits)',
+        '            if tick.bid <= new_sl + min_stop: return jsonify({"ok": False, "error": "Lenh BUY chua du lai de doi SL ve BE"}), 400',
+        '        else:',
+        '            new_sl = round(pos.price_open - be_off, digits)',
+        '            if tick.ask >= new_sl - min_stop: return jsonify({"ok": False, "error": "Lenh SELL chua du lai de doi SL ve BE"}), 400',
+        '        new_tp = round(float(pos.tp), digits) if pos.tp else 0.0',
+        '    else:',
+        '        new_sl = round(float(d.get("sl", pos.sl)), digits)',
+        '        new_tp = round(float(d.get("tp", pos.tp)), digits)',
+        '    res = mt5.order_send({"action": mt5.TRADE_ACTION_SLTP, "symbol": pos.symbol, "position": pos.ticket, "sl": new_sl, "tp": new_tp, "magic": pos.magic})',
+        '    if res is None or res.retcode != mt5.TRADE_RETCODE_DONE:',
+        '        return jsonify({"ok": False, "error": f"MT5 tu choi sua SL/TP: {res.comment if res else mt5.last_error()}"}), 400',
+        '    return jsonify({"ok": True, "ticket": pos.ticket, "sl": new_sl, "tp": new_tp})',
+        '',
+        '@app.route("/close", methods=["POST"])',
+        'def close_position():',
+        '    err = check_auth()',
+        '    if err: return err',
+        '    ok, msg = ensure_mt5()',
+        '    if not ok: return jsonify({"ok": False, "error": msg}), 500',
+        '    d = request.get_json(force=True)',
+        '    ticket = int(d.get("ticket", 0) or 0)',
+        '    pos_list = mt5.positions_get(ticket=ticket)',
+        '    if not pos_list: return jsonify({"ok": False, "error": f"Khong tim thay lenh #{ticket}"}), 404',
+        '    pos = pos_list[0]',
+        '    sym, tick = mt5.symbol_info(pos.symbol), mt5.symbol_info_tick(pos.symbol)',
+        '    order_type = mt5.ORDER_TYPE_SELL if pos.type == mt5.POSITION_TYPE_BUY else mt5.ORDER_TYPE_BUY',
+        '    price = tick.bid if pos.type == mt5.POSITION_TYPE_BUY else tick.ask',
+        '    res = mt5.order_send({"action": mt5.TRADE_ACTION_DEAL, "symbol": pos.symbol, "position": pos.ticket, "volume": pos.volume, "type": order_type, "price": price, "deviation": int(d.get("deviation", DEFAULT_DEVIATION)), "magic": pos.magic, "comment": "WebClose", "type_time": mt5.ORDER_TIME_GTC, "type_filling": get_filling_mode(sym)})',
+        '    if res is None or res.retcode != mt5.TRADE_RETCODE_DONE:',
+        '        return jsonify({"ok": False, "error": f"MT5 tu choi dong lenh: {res.comment if res else mt5.last_error()}"}), 400',
+        '    return jsonify({"ok": True, "ticket": pos.ticket, "price": res.price, "profit": round(float(pos.profit), 2)})',
         '',
         'if __name__ == "__main__":',
-        '    print(f"=== MT5 Bridge chay tai http://127.0.0.1:8765 | Symbol: {SYMBOL} | PIN: {API_TOKEN} ===")',
+        '    print(f"=== MT5 Bridge v{BRIDGE_VERSION} chay tai http://127.0.0.1:8765 | Symbol: {SYMBOL} | PIN: {API_TOKEN} ===")',
         '    app.run(host="127.0.0.1", port=8765, debug=False)',
       ].join('\n');
+    }
+
+    function downloadBridgePyFile() {
+      const pyCode = buildBridgePythonScript();
+      const blob = new Blob([pyCode], { type: 'text/x-python;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'mt5_bridge.py';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Đã tải file mt5_bridge.py v2.0 khớp sẵn mã PIN của bạn!');
     }
 
     function updateMt5ConnectionUI() {
@@ -1888,23 +2302,44 @@
       const toggleBtn = document.getElementById('btn-mt5-toggle');
       const metaEl = document.getElementById('mt5-account-meta');
 
+      // Tab 5 status badges
+      const cDot = document.getElementById('chart-status-dot');
+      const cSrc = document.getElementById('chart-source-badge');
+      const cBtn = document.getElementById('btn-chart-connect');
+      const cBid = document.getElementById('chart-bid');
+      const cAsk = document.getElementById('chart-ask');
+      const cSp = document.getElementById('chart-spread');
+      const v1Warn = document.getElementById('chart-v1-warning');
+
       if (mt5Connected) {
         hPill.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold border transition-all cursor-pointer shadow-sm bg-[#E8FAF9] text-[#0F5257] border-[#A7E6E2]';
         hDot.className = 'w-2 h-2 rounded-full bg-[#10B981] animate-pulse';
         hText.textContent = `MT5 Live • ${mt5Live.bid ? mt5Live.bid.toFixed(mt5Live.digits) : 'NAS100'}`;
-        liveDot.className = 'w-2.5 h-2.5 rounded-full bg-[#10B981] animate-pulse';
+        liveDot.className = 'w-2.5 h-2.5 rounded-full bg-[#10B981] animate-pulse shrink-0';
         toggleBtn.textContent = 'Ngắt MT5';
         toggleBtn.className = 'px-3 py-1.5 rounded-full bg-[#FFE4E6] hover:bg-[#FECDD3] text-[#BE123C] text-[11px] font-extrabold transition-all cursor-pointer';
-        metaEl.textContent = `Live: #${mt5Live.login || 'MT5'} • ${mt5Live.server || 'The5ers'} • Free Margin ${formatUSD(mt5Live.freeMargin)}`;
+        metaEl.textContent = `Live v${mt5BridgeVersion}: #${mt5Live.login || 'MT5'} • ${mt5Live.server || 'The5ers'} • Free Margin ${formatUSD(mt5Live.freeMargin)}`;
 
         document.getElementById('mt5-bid').textContent = mt5Live.bid ? mt5Live.bid.toFixed(mt5Live.digits) : '—';
         document.getElementById('mt5-ask').textContent = mt5Live.ask ? mt5Live.ask.toFixed(mt5Live.digits) : '—';
         document.getElementById('mt5-spread').textContent = `${Number(mt5Live.spread || 0).toFixed(mt5Live.digits)} giá`;
+
+        cDot.className = 'w-2.5 h-2.5 rounded-full bg-[#10B981] animate-pulse';
+        cSrc.textContent = `MT5 Live v${mt5BridgeVersion} • #${mt5Live.login || ''}`;
+        cSrc.className = 'px-2.5 py-0.5 rounded-full bg-[#CFF1EF] text-[#0F5257] text-[10px] font-extrabold';
+        cBtn.textContent = 'Ngắt MT5';
+        cBtn.className = 'px-3.5 py-1.5 rounded-full bg-[#FFE4E6] hover:bg-[#FECDD3] text-[#BE123C] text-[11px] font-extrabold transition-all cursor-pointer';
+        cBid.textContent = mt5Live.bid ? mt5Live.bid.toFixed(mt5Live.digits) : '—';
+        cAsk.textContent = mt5Live.ask ? mt5Live.ask.toFixed(mt5Live.digits) : '—';
+        cSp.textContent = Number(mt5Live.spread || 0).toFixed(mt5Live.digits);
+
+        const isV2 = mt5BridgeVersion && mt5BridgeVersion !== '1.0';
+        v1Warn.classList.toggle('hidden', isV2);
       } else {
         hPill.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold border transition-all cursor-pointer shadow-sm bg-[#FFFFFF] text-[#6E5B7E] border-[#F6D8F8] hover:bg-[#FDF4FE]';
         hDot.className = 'w-2 h-2 rounded-full bg-[#CBD5E1]';
         hText.textContent = 'MT5: Chưa kết nối';
-        liveDot.className = 'w-2.5 h-2.5 rounded-full bg-[#CBD5E1]';
+        liveDot.className = 'w-2.5 h-2.5 rounded-full bg-[#CBD5E1] shrink-0';
         toggleBtn.textContent = 'Kết nối MT5';
         toggleBtn.className = 'px-3 py-1.5 rounded-full bg-[#BE79DF] hover:bg-[#A65EC9] text-[#FFFFFF] text-[11px] font-extrabold shadow-xs transition-all cursor-pointer';
         metaEl.textContent = `Chưa kết nối tới ${appData.bridge.url || 'http://127.0.0.1:8765'}`;
@@ -1912,10 +2347,32 @@
         document.getElementById('mt5-bid').textContent = '—';
         document.getElementById('mt5-ask').textContent = '—';
         document.getElementById('mt5-spread').textContent = '—';
+
+        v1Warn.classList.add('hidden');
+        cBtn.textContent = 'Kết nối MT5';
+        cBtn.className = 'px-3.5 py-1.5 rounded-full bg-[#BE79DF] hover:bg-[#A65EC9] text-[#FFFFFF] text-[11px] font-extrabold shadow-xs transition-all cursor-pointer';
+
+        if (chartDemoMode && chartRawCandles.length) {
+          const last = chartRawCandles[chartRawCandles.length - 1];
+          const sp = Number(appData.calc.spreadValue) || 2;
+          cDot.className = 'w-2.5 h-2.5 rounded-full bg-[#BE79DF] animate-pulse';
+          cSrc.textContent = 'DEMO (Nến mẫu thử nghiệm)';
+          cSrc.className = 'px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#B45309] text-[10px] font-extrabold';
+          cBid.textContent = last.close.toFixed(2);
+          cAsk.textContent = (last.close + sp).toFixed(2);
+          cSp.textContent = sp.toFixed(2);
+        } else {
+          cDot.className = 'w-2.5 h-2.5 rounded-full bg-[#CBD5E1]';
+          cSrc.textContent = 'Chưa kết nối MT5';
+          cSrc.className = 'px-2.5 py-0.5 rounded-full bg-[#FDF4FE] border border-[#F6D8F8] text-[10px] font-extrabold text-[#6E5B7E]';
+          cBid.textContent = '—';
+          cAsk.textContent = '—';
+          cSp.textContent = '—';
+        }
       }
     }
 
-    function updateMt5OrderButtons(finalLot, effSL, actualLoss, warningMsg, cap) {
+    function updateMt5OrderButtons(calcRes, cap) {
       const b = appData.bridge;
       const sellBtn = document.getElementById('btn-mt5-sell');
       const buyBtn = document.getElementById('btn-mt5-buy');
@@ -1929,7 +2386,7 @@
       const reasons = [];
       if (hitPersonalCap) reasons.push(`đã chạm giới hạn lỗ cá nhân ngày (${formatUSD(personalCapUSD)})`);
       if (hitConsec) reasons.push(`đã thua ${cap.consecLosses}/${maxConsec} lệnh liên tiếp`);
-      if (warningMsg) reasons.push(warningMsg);
+      if (calcRes.warningMsg) reasons.push(calcRes.warningMsg);
 
       if (reasons.length) {
         guardEl.textContent = `Cảnh báo hàng rào an toàn: ${reasons.join(' • ')}.`;
@@ -1940,26 +2397,25 @@
 
       const now = Date.now();
       const inCooldown = now < mt5CooldownUntil;
-      const disabled = !mt5Connected || mt5Busy || inCooldown || finalLot <= 0 || effSL <= 0;
+      const disabled = !mt5Connected || mt5Busy || inCooldown || calcRes.finalLot <= 0 || calcRes.effSL <= 0;
       sellBtn.disabled = disabled;
       buyBtn.disabled = disabled;
 
       const tpText = Number(b.tpR) > 0 ? `TP ${b.tpR}R` : 'Không TP';
-      const sellSub = `${finalLot.toFixed(2)} Lot • SL ${effSL.toFixed(1)} • ${tpText}`;
-      const buySub = `${finalLot.toFixed(2)} Lot • SL ${effSL.toFixed(1)} • ${tpText}`;
-
+      const subText = `${calcRes.finalLot.toFixed(2)} Lot • SL ${calcRes.effSL.toFixed(1)} • ${tpText}`;
       const cdSec = inCooldown ? Math.ceil((mt5CooldownUntil - now) / 1000) : 0;
+
       document.getElementById('btn-mt5-sell-title').textContent =
         inCooldown ? `Chờ ${cdSec}s...` : (mt5PendingSide === 'SELL' ? 'BẤM LẠI ĐỂ KHỚP SELL!' : 'SELL MARKET');
       document.getElementById('btn-mt5-buy-title').textContent =
         inCooldown ? `Chờ ${cdSec}s...` : (mt5PendingSide === 'BUY' ? 'BẤM LẠI ĐỂ KHỚP BUY!' : 'BUY MARKET');
 
       document.getElementById('btn-mt5-sell-sub').textContent = mt5Connected && mt5Live.bid
-        ? `${mt5Live.bid.toFixed(mt5Live.digits)} | ${sellSub}`
-        : sellSub;
+        ? `${mt5Live.bid.toFixed(mt5Live.digits)} | ${subText}`
+        : subText;
       document.getElementById('btn-mt5-buy-sub').textContent = mt5Connected && mt5Live.ask
-        ? `${mt5Live.ask.toFixed(mt5Live.digits)} | ${buySub}`
-        : buySub;
+        ? `${mt5Live.ask.toFixed(mt5Live.digits)} | ${subText}`
+        : subText;
     }
 
     async function fetchMt5Status(isManualConnect) {
@@ -1977,16 +2433,21 @@
 
         const wasConnected = mt5Connected;
         mt5Connected = true;
+        mt5BridgeVersion = data.version || '1.0';
+        if (chartDemoMode) stopDemoChart(true);
+
         mt5Live = {
           bid: Number(data.bid) || 0,
           ask: Number(data.ask) || 0,
           spread: Number(data.spread) || 0,
           balance: Number(data.balance) || 0,
           equity: Number(data.equity) || 0,
+          profit: Number(data.profit) || 0,
           freeMargin: Number(data.free_margin) || 0,
           server: data.server || '',
           login: data.login || '',
           digits: Number.isFinite(Number(data.digits)) ? Number(data.digits) : 2,
+          brokerOffsetSec: Number.isFinite(Number(data.broker_offset_sec)) ? Number(data.broker_offset_sec) : 7200,
         };
 
         let changed = false;
@@ -2011,9 +2472,16 @@
         calculateLot();
 
         if (isManualConnect || !wasConnected) {
-          showToast(`Đã kết nối MT5 Live (#${mt5Live.login} — ${mt5Live.server})`);
+          showToast(`Đã kết nối MT5 Live v${mt5BridgeVersion} (#${mt5Live.login} — ${mt5Live.server})`);
           document.getElementById('mt5-exec-feedback').textContent =
             `Sẵn sàng khớp lệnh NAS100 trên #${mt5Live.login}. Chọn BUY/SELL để gửi trực tiếp sang MT5.`;
+          document.getElementById('chart-exec-feedback').textContent =
+            `Sẵn sàng khớp lệnh từ Charts MT5 (#${mt5Live.login}). Kéo SL/TP rồi bấm BUY/SELL.`;
+          if (mt5BridgeVersion !== '1.0') {
+            startChartLiveLoops();
+          }
+        } else if (activeTab === 'chart' && chartPlan.visible) {
+          refreshPlanPriceLines();
         }
         return true;
       } catch (err) {
@@ -2021,9 +2489,12 @@
           stopMt5Polling();
           showToast(`Lỗi kết nối MT5 Bridge: ${err.message}`);
           document.getElementById('mt5-exec-feedback').textContent =
-            `Không gọi được ${baseUrl}: Hãy chạy "python mt5_bridge.py" trên PC và kiểm tra đúng mã PIN.`;
+            `Không gọi được ${baseUrl}: Hãy mở MT5 + chạy "Bat_MT5_Bridge.bat" trên PC và kiểm tra đúng mã PIN.`;
+          document.getElementById('chart-exec-feedback').textContent =
+            `Chưa gọi được ${baseUrl}: Hãy bật "Bat_MT5_Bridge.bat" trên PC rồi bấm Kết nối MT5.`;
         } else if (mt5Connected) {
           mt5Connected = false;
+          stopChartLiveLoops();
           updateMt5ConnectionUI();
           calculateLot();
         }
@@ -2047,14 +2518,19 @@
         clearInterval(mt5PollTimer);
         mt5PollTimer = null;
       }
+      stopChartLiveLoops();
       mt5Connected = false;
       mt5PendingSide = null;
       if (mt5PendingTimer) clearTimeout(mt5PendingTimer);
+      chartPositions = [];
+      renderPositionsUI();
       updateMt5ConnectionUI();
       calculateLot();
     }
 
-    async function executeMt5Order(side) {
+    async function executeMt5Order(side, source) {
+      const fromChart = source === 'chart';
+      const fb = document.getElementById(fromChart ? 'chart-exec-feedback' : 'mt5-exec-feedback');
       if (!mt5Connected) {
         showToast('Hãy bấm "Kết nối MT5" trước khi vào lệnh!');
         return;
@@ -2068,6 +2544,32 @@
         return;
       }
 
+      // Kiểm tra giá SL/TP chính xác nếu bắn từ Tab 5 Chart
+      let payload = {
+        side,
+        lot: calcRes.finalLot,
+        sl_distance: calcRes.effSL,
+        tp_r: Number(appData.bridge.tpR) || 0,
+        deviation: Math.max(5, parseInt(appData.bridge.deviation, 10) || 50),
+        comment: fromChart ? 'WebChartNAS' : 'WebNAS100',
+      };
+
+      if (fromChart && chartPlan.visible && chartPlan.slPrice > 0) {
+        const entryNow = side === 'BUY' ? mt5Live.ask : mt5Live.bid;
+        const slOk = side === 'BUY' ? chartPlan.slPrice < entryNow : chartPlan.slPrice > entryNow;
+        if (!slOk) {
+          showToast(`Giá SL (${chartPlan.slPrice}) đang ngược chiều ${side}! Hãy bấm "+ Khung ${side}" hoặc kéo lại SL.`);
+          return;
+        }
+        payload.sl_price = Number(chartPlan.slPrice.toFixed(mt5Live.digits));
+        if (chartPlan.tpPrice > 0) {
+          const tpOk = side === 'BUY' ? chartPlan.tpPrice > entryNow : chartPlan.tpPrice < entryNow;
+          if (tpOk) payload.tp_price = Number(chartPlan.tpPrice.toFixed(mt5Live.digits));
+        } else {
+          payload.tp_r = 0;
+        }
+      }
+
       const personalCapUSD = cap.init * ((Number(appData.capital.personalDailyPct) || 2) / 100);
       const maxConsec = Math.max(1, Number(appData.capital.maxConsecLosses) || 3);
       const needsExtraConfirm = appData.bridge.safeConfirm || cap.todayLoss >= personalCapUSD || cap.consecLosses >= maxConsec;
@@ -2075,9 +2577,10 @@
       if (needsExtraConfirm && mt5PendingSide !== side) {
         mt5PendingSide = side;
         if (mt5PendingTimer) clearTimeout(mt5PendingTimer);
-        const tpStr = Number(appData.bridge.tpR) > 0 ? `TP ${appData.bridge.tpR}R` : 'không đặt TP';
-        document.getElementById('mt5-exec-feedback').textContent =
-          `Xác nhận: Bấm lại nút ${side} trong 4 giây để khớp ${calcRes.finalLot.toFixed(2)} Lot (SL ${calcRes.effSL.toFixed(1)} giá, ${tpStr})!`;
+        const detail = payload.sl_price
+          ? `SL @ ${payload.sl_price}${payload.tp_price ? ` • TP @ ${payload.tp_price}` : ''}`
+          : `SL ${calcRes.effSL.toFixed(1)} giá${Number(appData.bridge.tpR) > 0 ? ` • TP ${appData.bridge.tpR}R` : ''}`;
+        fb.textContent = `Xác nhận: Bấm lại nút ${side} trong 4 giây để khớp ${calcRes.finalLot.toFixed(2)} Lot (${detail})!`;
         calculateLot();
         mt5PendingTimer = setTimeout(() => {
           mt5PendingSide = null;
@@ -2093,7 +2596,6 @@
       saveData();
       syncAllInputs();
 
-      const fb = document.getElementById('mt5-exec-feedback');
       fb.textContent = `Đang gửi lệnh ${side} ${calcRes.finalLot.toFixed(2)} Lot sang MT5...`;
 
       const baseUrl = String(appData.bridge.url || 'http://127.0.0.1:8765').replace(/\/+$/, '');
@@ -2104,14 +2606,7 @@
             'Content-Type': 'application/json',
             'X-Bridge-Token': String(appData.bridge.token || ''),
           },
-          body: JSON.stringify({
-            side,
-            lot: calcRes.finalLot,
-            sl_distance: calcRes.effSL,
-            tp_r: Number(appData.bridge.tpR) || 0,
-            deviation: Math.max(5, parseInt(appData.bridge.deviation, 10) || 50),
-            comment: 'WebNAS100',
-          }),
+          body: JSON.stringify(payload),
         });
         const data = await res.json();
         if (!res.ok || !data.ok) {
@@ -2119,18 +2614,24 @@
         }
 
         const tpDisplay = data.tp > 0 ? ` • TP ${data.tp}` : '';
-        fb.textContent = `✓ Đã khớp #${data.ticket}: ${data.side} ${Number(data.lot).toFixed(2)} Lot @ ${data.price} • SL ${data.sl}${tpDisplay}`;
+        const okMsg = `✓ Đã khớp #${data.ticket}: ${data.side} ${Number(data.lot).toFixed(2)} Lot @ ${data.price} • SL ${data.sl}${tpDisplay}`;
+        document.getElementById('mt5-exec-feedback').textContent = okMsg;
+        document.getElementById('chart-exec-feedback').textContent = okMsg;
         showToast(`Khớp lệnh MT5 #${data.ticket}: ${data.side} ${Number(data.lot).toFixed(2)} Lot!`);
 
-        // Tự động ghi lệnh Đang chạy vào Tab 2 Nhật ký ATAS X
+        if (mt5BridgeVersion !== '1.0') {
+          setTimeout(() => fetchMt5Positions(), 350);
+        }
+
         if (appData.bridge.autoLogTrade) {
+          const realSlDist = Math.abs((Number(data.price) || 0) - (Number(data.sl) || 0)) || calcRes.effSL;
           const newTrade = normalizeTrade({
             id: 'mt5_' + data.ticket + '_' + Date.now(),
             datetime: getLocalDatetimeString(),
             direction: side,
-            sl: Number(calcRes.effSL.toFixed(1)),
+            sl: Number(realSlDist.toFixed(1)),
             lot: Number(data.lot),
-            risk: Number((Number(data.lot) * calcRes.effSL * (Number(appData.settings.contractSize) || 1)).toFixed(2)),
+            risk: Number((Number(data.lot) * realSlDist * (Number(appData.settings.contractSize) || 1)).toFixed(2)),
             result: 'Đang chạy',
             r: 0,
             pnl: 0,
@@ -2156,7 +2657,6 @@
         showToast(`Không khớp được lệnh: ${err.message}`);
       } finally {
         mt5Busy = false;
-        // Cooldown 3 giây chống double-click (fat-finger protection)
         mt5CooldownUntil = Date.now() + 3000;
         calculateLot();
         if (mt5CooldownTimer) clearInterval(mt5CooldownTimer);
@@ -2169,6 +2669,863 @@
           }
         }, 300);
       }
+    }
+
+    // ==================== TAB 5: CHARTS MT5 (LIGHTWEIGHT CHARTS + DRAG SL/TP + POSITIONS) ====================
+    function getChartDisplayOffsetSec() {
+      return appData.chart.tzMode === 'mt5' ? (mt5Live.brokerOffsetSec || 7200) : VN_TZ_OFFSET_SEC;
+    }
+
+    function getChartDigits() {
+      return mt5Connected ? (mt5Live.digits || 2) : 2;
+    }
+
+    function getLiveEntryForDir(dir) {
+      const side = dir || appData.calc.direction;
+      if (mt5Connected && mt5Live.bid > 0 && mt5Live.ask > 0) {
+        return side === 'BUY' ? mt5Live.ask : mt5Live.bid;
+      }
+      if (chartRawCandles.length) {
+        const lastClose = chartRawCandles[chartRawCandles.length - 1].close;
+        const sp = Number(appData.calc.spreadValue) || 2;
+        return side === 'BUY' ? Number((lastClose + sp).toFixed(2)) : lastClose;
+      }
+      return Number(appData.settings.priceEst) || 26850;
+    }
+
+    function ensureChartInitialized() {
+      if (chartApi) return true;
+      if (typeof LightweightCharts === 'undefined') {
+        showToast('Không tải được thư viện Lightweight Charts (kiểm tra kết nối Internet)');
+        return false;
+      }
+      const container = document.getElementById('mt5-chart-container');
+      if (!container) return false;
+
+      chartApi = LightweightCharts.createChart(container, {
+        width: container.clientWidth || 720,
+        height: container.clientHeight || 500,
+        layout: {
+          background: { type: 'solid', color: '#FFFFFF' },
+          textColor: '#2A1B38',
+          fontFamily: "'JetBrains Mono', monospace",
+          fontSize: 11,
+        },
+        grid: {
+          vertLines: { color: '#F9EFFB' },
+          horzLines: { color: '#F6E8F9' },
+        },
+        crosshair: {
+          mode: LightweightCharts.CrosshairMode.Normal,
+          vertLine: { color: '#BE79DF', width: 1, style: LightweightCharts.LineStyle.Dashed, labelBackgroundColor: '#BE79DF' },
+          horzLine: { color: '#BE79DF', width: 1, style: LightweightCharts.LineStyle.Dashed, labelBackgroundColor: '#BE79DF' },
+        },
+        rightPriceScale: {
+          borderColor: '#F6D8F8',
+          scaleMargins: { top: 0.12, bottom: 0.2 },
+        },
+        timeScale: {
+          borderColor: '#F6D8F8',
+          timeVisible: true,
+          secondsVisible: false,
+          rightOffset: 8,
+        },
+      });
+
+      candleSeries = chartApi.addCandlestickSeries({
+        upColor: '#10B981',
+        downColor: '#E11D48',
+        borderUpColor: '#059669',
+        borderDownColor: '#BE123C',
+        wickUpColor: '#059669',
+        wickDownColor: '#BE123C',
+        priceFormat: { type: 'price', precision: 2, minMove: 0.01 },
+      });
+
+      volumeSeries = chartApi.addHistogramSeries({
+        priceFormat: { type: 'volume' },
+        priceScaleId: '',
+        lastValueVisible: false,
+        priceLineVisible: false,
+      });
+      volumeSeries.priceScale().applyOptions({
+        scaleMargins: { top: 0.82, bottom: 0 },
+      });
+
+      // Tự động co giãn theo kích thước hộp
+      if (typeof ResizeObserver !== 'undefined') {
+        chartResizeObserver = new ResizeObserver((entries) => {
+          for (const entry of entries) {
+            if (chartApi && entry.contentRect.width > 0 && entry.contentRect.height > 0) {
+              chartApi.applyOptions({
+                width: Math.floor(entry.contentRect.width),
+                height: Math.floor(entry.contentRect.height),
+              });
+            }
+          }
+        });
+        chartResizeObserver.observe(container);
+      }
+
+      attachChartDragHandlers(container);
+      return true;
+    }
+
+    function attachChartDragHandlers(container) {
+      const HIT_TOLERANCE_PX = 12;
+
+      function getHitTarget(clientX, clientY) {
+        if (!candleSeries || !chartPlan.visible || !chartRawCandles.length) return null;
+        const rect = container.getBoundingClientRect();
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+        // Không giành quyền kéo khi chuột đang ở cột trục giá bên phải
+        if (x < 0 || x > rect.width - 68 || y < 0 || y > rect.height - 26) return null;
+
+        const slY = chartPlan.slPrice > 0 ? candleSeries.priceToCoordinate(chartPlan.slPrice) : null;
+        const tpY = chartPlan.tpPrice > 0 ? candleSeries.priceToCoordinate(chartPlan.tpPrice) : null;
+
+        const dSl = slY !== null ? Math.abs(y - slY) : 9999;
+        const dTp = tpY !== null ? Math.abs(y - tpY) : 9999;
+
+        if (dSl <= HIT_TOLERANCE_PX && dSl <= dTp) return 'sl';
+        if (dTp <= HIT_TOLERANCE_PX) return 'tp';
+        return null;
+      }
+
+      container.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || !candleSeries || !chartRawCandles.length) return;
+        const rect = container.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        if (x > rect.width - 68 || y > rect.height - 26) return;
+
+        // Chế độ 1 click đặt SL trực tiếp trên nến
+        if (chartPlan.clickPlaceSlMode) {
+          const clickedPrice = candleSeries.coordinateToPrice(y);
+          if (Number.isFinite(clickedPrice) && clickedPrice > 0) {
+            e.stopPropagation();
+            e.preventDefault();
+            const midNow = getLiveEntryForDir(appData.calc.direction);
+            const autoDir = clickedPrice < midNow ? 'BUY' : 'SELL';
+            appData.calc.direction = autoDir;
+            chartPlan.visible = true;
+            chartPlan.clickPlaceSlMode = false;
+            updateClickSlModeButton();
+
+            const entry = getLiveEntryForDir(autoDir);
+            const digits = getChartDigits();
+            const slVal = Number(clickedPrice.toFixed(digits));
+            const dist = Math.max(1, Math.abs(entry - slVal));
+            chartPlan.slPrice = slVal;
+            const tpR = Number(appData.bridge.tpR) || 0;
+            chartPlan.tpPrice = tpR > 0
+              ? Number((autoDir === 'BUY' ? entry + dist * tpR : entry - dist * tpR).toFixed(digits))
+              : 0;
+            chartPlan.userDragged = true;
+            syncCalcFromChartSlDistance(dist, entry, slVal);
+            refreshPlanPriceLines();
+            const res = calculateLot();
+            showToast(`Đã đặt khung ${autoDir}: SL ${slVal.toFixed(digits)} (${dist.toFixed(1)} giá) → ${res.finalLot.toFixed(2)} Lot`);
+          }
+          return;
+        }
+
+        const hit = getHitTarget(e.clientX, e.clientY);
+        if (hit) {
+          e.stopPropagation();
+          e.preventDefault();
+          chartPlan.dragTarget = hit;
+          chartPlan.userDragged = true;
+          chartApi.applyOptions({ handleScroll: false, handleScale: false });
+          container.style.cursor = 'ns-resize';
+          try { container.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+      }, { capture: true });
+
+      container.addEventListener('pointermove', (e) => {
+        if (!candleSeries || !chartRawCandles.length) return;
+        const rect = container.getBoundingClientRect();
+        const y = Math.max(4, Math.min(rect.height - 30, e.clientY - rect.top));
+
+        if (chartPlan.dragTarget) {
+          e.stopPropagation();
+          e.preventDefault();
+          const newPriceRaw = candleSeries.coordinateToPrice(y);
+          if (!Number.isFinite(newPriceRaw) || newPriceRaw <= 0) return;
+
+          const digits = getChartDigits();
+          const dir = appData.calc.direction;
+          const entry = getLiveEntryForDir(dir);
+          const minGap = 1.0;
+
+          if (chartPlan.dragTarget === 'sl') {
+            let slVal = Number(newPriceRaw.toFixed(digits));
+            if (dir === 'BUY' && slVal > entry - minGap) slVal = Number((entry - minGap).toFixed(digits));
+            if (dir === 'SELL' && slVal < entry + minGap) slVal = Number((entry + minGap).toFixed(digits));
+            chartPlan.slPrice = slVal;
+
+            const dist = Math.abs(entry - slVal);
+            if (appData.chart.lockRR && Number(appData.bridge.tpR) > 0) {
+              const tpR = Number(appData.bridge.tpR);
+              chartPlan.tpPrice = Number((dir === 'BUY' ? entry + dist * tpR : entry - dist * tpR).toFixed(digits));
+            }
+            syncCalcFromChartSlDistance(dist, entry, slVal);
+          } else if (chartPlan.dragTarget === 'tp') {
+            let tpVal = Number(newPriceRaw.toFixed(digits));
+            if (dir === 'BUY' && tpVal < entry + minGap) tpVal = Number((entry + minGap).toFixed(digits));
+            if (dir === 'SELL' && tpVal > entry - minGap) tpVal = Number((entry - minGap).toFixed(digits));
+            chartPlan.tpPrice = tpVal;
+          }
+
+          refreshPlanPriceLines();
+          calculateLot();
+          return;
+        }
+
+        if (chartPlan.clickPlaceSlMode) {
+          container.style.cursor = 'crosshair';
+        } else {
+          const hit = getHitTarget(e.clientX, e.clientY);
+          container.style.cursor = hit ? 'ns-resize' : '';
+        }
+      }, { capture: true });
+
+      function endDrag(e) {
+        if (!chartPlan.dragTarget) return;
+        chartPlan.dragTarget = null;
+        if (chartApi) chartApi.applyOptions({ handleScroll: true, handleScale: true });
+        container.style.cursor = '';
+        try { container.releasePointerCapture(e.pointerId); } catch (err) {}
+        saveData();
+      }
+
+      container.addEventListener('pointerup', endDrag, { capture: true });
+      container.addEventListener('pointercancel', endDrag, { capture: true });
+    }
+
+    function syncCalcFromChartSlDistance(totalDist, entryPrice, slPrice) {
+      const c = appData.calc;
+      const spreadAdd = c.useSpread ? Math.max(0, Number(c.spreadValue) || 0) : 0;
+      if (c.slMode === 'distance') {
+        // Đồng bộ để SL hiệu dụng (slDistance + spread) trên Tab 1 khớp sát khoảng cách kéo trên Chart
+        c.slDistance = Math.max(0.5, Number((totalDist - spreadAdd).toFixed(1)));
+        document.getElementById('calc-sl').value = c.slDistance;
+      } else {
+        c.entryPrice = Number(entryPrice.toFixed(2));
+        c.slPrice = Number(slPrice.toFixed(2));
+        document.getElementById('calc-entry-price').value = c.entryPrice;
+        document.getElementById('calc-sl-price').value = c.slPrice;
+      }
+      saveData();
+    }
+
+    function initPlanAroundLivePrice(forceDir) {
+      if (forceDir) {
+        appData.calc.direction = forceDir;
+        saveData();
+      }
+      const dir = appData.calc.direction;
+      const entry = getLiveEntryForDir(dir);
+      const digits = getChartDigits();
+      const calcRes = calculateLot();
+      const dist = Math.max(2, calcRes.effSL || 20);
+      const tpR = Number(appData.bridge.tpR) || 0;
+
+      chartPlan.visible = true;
+      chartPlan.slPrice = Number((dir === 'BUY' ? entry - dist : entry + dist).toFixed(digits));
+      chartPlan.tpPrice = tpR > 0
+        ? Number((dir === 'BUY' ? entry + dist * tpR : entry - dist * tpR).toFixed(digits))
+        : 0;
+      chartPlan.userDragged = false;
+
+      syncAllInputs();
+      refreshPlanPriceLines();
+    }
+
+    function clearPlanPriceLines() {
+      if (!candleSeries) return;
+      ['entry', 'sl', 'tp'].forEach((k) => {
+        if (planLines[k]) {
+          try { candleSeries.removePriceLine(planLines[k]); } catch (e) {}
+          planLines[k] = null;
+        }
+      });
+    }
+
+    function refreshPlanPriceLines() {
+      if (!candleSeries) return;
+      const hintEl = document.getElementById('chart-drag-hint');
+
+      if (!chartPlan.visible || !chartRawCandles.length) {
+        clearPlanPriceLines();
+        hintEl.classList.add('hidden');
+        return;
+      }
+
+      hintEl.classList.remove('hidden');
+      const dir = appData.calc.direction;
+      const entry = getLiveEntryForDir(dir);
+      const digits = getChartDigits();
+      const s = appData.settings;
+      const cs = Math.max(0.0001, Number(s.contractSize) || 1);
+
+      // Nếu chưa có giá SL hợp lệ, tự khởi tạo theo SL hiện tại của Tab 1
+      if (!chartPlan.slPrice || (dir === 'BUY' && chartPlan.slPrice >= entry) || (dir === 'SELL' && chartPlan.slPrice <= entry)) {
+        const effSL = Math.max(2, (Number(appData.calc.slDistance) || 20) + (appData.calc.useSpread ? (Number(appData.calc.spreadValue) || 0) : 0));
+        chartPlan.slPrice = Number((dir === 'BUY' ? entry - effSL : entry + effSL).toFixed(digits));
+        const tpR = Number(appData.bridge.tpR) || 0;
+        chartPlan.tpPrice = tpR > 0 ? Number((dir === 'BUY' ? entry + effSL * tpR : entry - effSL * tpR).toFixed(digits)) : 0;
+      }
+
+      const slDist = Math.abs(entry - chartPlan.slPrice);
+      const calcLotEl = document.getElementById('out-lot');
+      const lotNow = parseFloat(calcLotEl ? calcLotEl.textContent : '0') || 0;
+      const lossUSD = lotNow * slDist * cs;
+
+      const entryOpts = {
+        price: entry,
+        color: '#BE79DF',
+        lineWidth: 1,
+        lineStyle: LightweightCharts.LineStyle.Dashed,
+        axisLabelVisible: true,
+        title: `ENTRY ${dir}`,
+      };
+      if (planLines.entry) planLines.entry.applyOptions(entryOpts);
+      else planLines.entry = candleSeries.createPriceLine(entryOpts);
+
+      const slOpts = {
+        price: chartPlan.slPrice,
+        color: '#E11D48',
+        lineWidth: 2,
+        lineStyle: LightweightCharts.LineStyle.Solid,
+        axisLabelVisible: true,
+        title: `↕ SL (-${slDist.toFixed(1)} | -${formatUSD(lossUSD)})`,
+      };
+      if (planLines.sl) planLines.sl.applyOptions(slOpts);
+      else planLines.sl = candleSeries.createPriceLine(slOpts);
+
+      if (chartPlan.tpPrice > 0) {
+        const tpDist = Math.abs(chartPlan.tpPrice - entry);
+        const rrVal = slDist > 0 ? tpDist / slDist : 0;
+        const winUSD = lotNow * tpDist * cs;
+        const tpOpts = {
+          price: chartPlan.tpPrice,
+          color: '#0D9488',
+          lineWidth: 2,
+          lineStyle: LightweightCharts.LineStyle.Solid,
+          axisLabelVisible: true,
+          title: `↕ TP (${rrVal.toFixed(2)}R | +${formatUSD(winUSD)})`,
+        };
+        if (planLines.tp) planLines.tp.applyOptions(tpOpts);
+        else planLines.tp = candleSeries.createPriceLine(tpOpts);
+      } else if (planLines.tp) {
+        try { candleSeries.removePriceLine(planLines.tp); } catch (e) {}
+        planLines.tp = null;
+      }
+    }
+
+    function updateChartOrderPanel(calcRes, cap) {
+      const dir = appData.calc.direction;
+      const digits = getChartDigits();
+      const hasChart = chartRawCandles.length > 0;
+      const entry = hasChart ? getLiveEntryForDir(dir) : 0;
+      const cs = Math.max(0.0001, Number(appData.settings.contractSize) || 1);
+
+      document.querySelectorAll('.chart-dir-btn').forEach((b) => {
+        const active = b.dataset.cdir === dir;
+        b.className = active
+          ? 'chart-dir-btn py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer bg-[#BE79DF] text-[#FFFFFF] shadow-xs'
+          : 'chart-dir-btn py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer text-[#6E5B7E] hover:text-[#2A1B38]';
+      });
+
+      const stBadge = document.getElementById('chart-lot-status');
+      stBadge.textContent = calcRes.statusText;
+      stBadge.className = `px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${calcRes.statusCls}`;
+
+      document.getElementById('chart-out-lot').textContent = calcRes.finalLot.toFixed(2);
+      document.getElementById('chart-risk-summary').textContent = `Mục tiêu: ${formatUSD(calcRes.targetRiskUSD)} (${calcRes.targetRiskPct.toFixed(2)}%)`;
+
+      const slDist = hasChart && chartPlan.visible && chartPlan.slPrice > 0
+        ? Math.abs(entry - chartPlan.slPrice)
+        : calcRes.effSL;
+      const lossUSD = calcRes.finalLot * slDist * cs;
+
+      let rr = Number(appData.bridge.tpR) || 0;
+      let tpProfit = lossUSD * rr;
+      if (hasChart && chartPlan.visible && chartPlan.tpPrice > 0 && slDist > 0) {
+        const tpDist = Math.abs(chartPlan.tpPrice - entry);
+        rr = tpDist / slDist;
+        tpProfit = calcRes.finalLot * tpDist * cs;
+      } else if (hasChart && chartPlan.visible && chartPlan.tpPrice === 0) {
+        rr = 0;
+        tpProfit = 0;
+      }
+
+      document.getElementById('chart-out-loss').textContent = `-${formatUSD(lossUSD)}`;
+      document.getElementById('chart-out-rr-profit').textContent = rr > 0 ? `+${formatUSD(tpProfit)} (${rr.toFixed(2)}R)` : 'Không cài TP';
+
+      document.getElementById('chart-entry-input').value = hasChart ? entry.toFixed(digits) : '—';
+      document.getElementById('chart-sldist-display').value = `${slDist.toFixed(1)} giá`;
+
+      const slInp = document.getElementById('chart-sl-input');
+      const tpInp = document.getElementById('chart-tp-input');
+      if (document.activeElement !== slInp) {
+        slInp.value = hasChart && chartPlan.slPrice > 0 ? chartPlan.slPrice.toFixed(digits) : '';
+      }
+      if (document.activeElement !== tpInp) {
+        tpInp.value = hasChart && chartPlan.tpPrice > 0 ? chartPlan.tpPrice.toFixed(digits) : '0';
+      }
+
+      // Cảnh báo hàng rào
+      const personalCapUSD = cap.init * ((Number(appData.capital.personalDailyPct) || 2) / 100);
+      const maxConsec = Math.max(1, Number(appData.capital.maxConsecLosses) || 3);
+      const reasons = [];
+      if (personalCapUSD > 0 && cap.todayLoss >= personalCapUSD) reasons.push(`đã chạm giới hạn lỗ cá nhân ngày (${formatUSD(personalCapUSD)})`);
+      if (cap.consecLosses >= maxConsec) reasons.push(`đã thua ${cap.consecLosses}/${maxConsec} lệnh liên tiếp`);
+      if (calcRes.warningMsg) reasons.push(calcRes.warningMsg);
+
+      const gEl = document.getElementById('chart-guardrail-banner');
+      if (reasons.length) {
+        gEl.textContent = `Hàng rào an toàn: ${reasons.join(' • ')}.`;
+        gEl.classList.remove('hidden');
+      } else {
+        gEl.classList.add('hidden');
+      }
+
+      // Nút BUY/SELL Tab 5
+      const now = Date.now();
+      const inCooldown = now < mt5CooldownUntil;
+      const disabled = !mt5Connected || mt5Busy || inCooldown || calcRes.finalLot <= 0 || slDist <= 0;
+      document.getElementById('btn-chart-sell').disabled = disabled;
+      document.getElementById('btn-chart-buy').disabled = disabled;
+
+      const cdSec = inCooldown ? Math.ceil((mt5CooldownUntil - now) / 1000) : 0;
+      document.getElementById('btn-chart-sell-title').textContent =
+        inCooldown ? `Chờ ${cdSec}s...` : (mt5PendingSide === 'SELL' ? 'BẤM LẠI KHỚP SELL!' : 'SELL MARKET');
+      document.getElementById('btn-chart-buy-title').textContent =
+        inCooldown ? `Chờ ${cdSec}s...` : (mt5PendingSide === 'BUY' ? 'BẤM LẠI KHỚP BUY!' : 'BUY MARKET');
+
+      document.getElementById('btn-chart-sell-sub').textContent = `${calcRes.finalLot.toFixed(2)} Lot • SL ${slDist.toFixed(1)}`;
+      document.getElementById('btn-chart-buy-sub').textContent = `${calcRes.finalLot.toFixed(2)} Lot • SL ${slDist.toFixed(1)}`;
+
+      if (activeTab === 'chart' && chartPlan.visible && hasChart) {
+        refreshPlanPriceLines();
+      }
+    }
+
+    function updateClickSlModeButton() {
+      const btn = document.getElementById('btn-plan-click-sl');
+      if (!btn) return;
+      if (chartPlan.clickPlaceSlMode) {
+        btn.textContent = 'Đang chờ click lên nến... (Hủy)';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-[#BE79DF] text-[#FFFFFF] text-[11px] font-extrabold shadow-sm cursor-pointer';
+      } else {
+        btn.textContent = 'Click đặt SL trên nến';
+        btn.className = 'px-3 py-1.5 rounded-xl bg-[#FFFFFF] hover:bg-[#FDF4FE] border border-[#F2D0F5] text-[#2A1B38] text-[11px] font-extrabold cursor-pointer';
+      }
+    }
+
+    function renderCandlesFull(fitView) {
+      if (!ensureChartInitialized() || !chartRawCandles.length) return;
+      const shift = getChartDisplayOffsetSec();
+      const digits = getChartDigits();
+
+      candleSeries.applyOptions({
+        priceFormat: { type: 'price', precision: digits, minMove: Number((1 / Math.pow(10, digits)).toFixed(digits)) },
+      });
+
+      const cData = [];
+      const vData = [];
+      let prevT = -1;
+      for (const r of chartRawCandles) {
+        const t = r.time + shift;
+        if (t <= prevT) continue;
+        prevT = t;
+        cData.push({ time: t, open: r.open, high: r.high, low: r.low, close: r.close });
+        vData.push({
+          time: t,
+          value: r.volume || 0,
+          color: r.close >= r.open ? 'rgba(16, 185, 129, 0.25)' : 'rgba(225, 29, 72, 0.22)',
+        });
+      }
+
+      candleSeries.setData(cData);
+      volumeSeries.setData(appData.chart.showVolume ? vData : []);
+      chartLastPlottedTime = prevT;
+
+      document.getElementById('chart-offline-overlay').classList.add('hidden');
+      if (fitView) chartApi.timeScale().fitContent();
+
+      if (chartPlan.visible && !chartPlan.userDragged) {
+        initPlanAroundLivePrice();
+      } else {
+        refreshPlanPriceLines();
+        calculateLot();
+      }
+      renderPositionPriceLines();
+    }
+
+    async function fetchMt5Candles(isFullLoad) {
+      if (!mt5Connected || mt5BridgeVersion === '1.0') return;
+      const b = appData.bridge;
+      const baseUrl = String(b.url || 'http://127.0.0.1:8765').replace(/\/+$/, '');
+      const tf = appData.chart.timeframe || 'M1';
+      const count = isFullLoad ? 400 : 3;
+
+      try {
+        const res = await fetch(`${baseUrl}/candles?tf=${encodeURIComponent(tf)}&count=${count}`, {
+          method: 'GET',
+          headers: { 'X-Bridge-Token': String(b.token || '') },
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok || !Array.isArray(data.candles)) return;
+
+        if (Number.isFinite(Number(data.broker_offset_sec))) {
+          mt5Live.brokerOffsetSec = Number(data.broker_offset_sec);
+        }
+
+        if (isFullLoad || !chartRawCandles.length) {
+          chartRawCandles = data.candles;
+          renderCandlesFull(true);
+        } else if (candleSeries) {
+          const shift = getChartDisplayOffsetSec();
+          for (const bar of data.candles) {
+            const plottedT = bar.time + shift;
+            if (plottedT < chartLastPlottedTime) continue;
+
+            // Đồng bộ mảng gốc trong bộ nhớ
+            const lastIdx = chartRawCandles.length - 1;
+            if (lastIdx >= 0 && chartRawCandles[lastIdx].time === bar.time) {
+              chartRawCandles[lastIdx] = bar;
+            } else if (lastIdx < 0 || bar.time > chartRawCandles[lastIdx].time) {
+              chartRawCandles.push(bar);
+              if (chartRawCandles.length > 600) chartRawCandles.shift();
+            }
+
+            candleSeries.update({
+              time: plottedT,
+              open: bar.open,
+              high: bar.high,
+              low: bar.low,
+              close: bar.close,
+            });
+            if (appData.chart.showVolume) {
+              volumeSeries.update({
+                time: plottedT,
+                value: bar.volume || 0,
+                color: bar.close >= bar.open ? 'rgba(16, 185, 129, 0.25)' : 'rgba(225, 29, 72, 0.22)',
+              });
+            }
+            chartLastPlottedTime = plottedT;
+          }
+          refreshPlanPriceLines();
+        }
+
+        const nowStr = new Date().toLocaleTimeString('vi-VN');
+        document.getElementById('chart-last-update').textContent = `Cập nhật live lúc ${nowStr} (${tf} • ${chartRawCandles.length} nến)`;
+      } catch (err) {
+        // Bỏ qua lỗi mạng ngắn hạn trong vòng poll
+      }
+    }
+
+    async function fetchMt5Positions() {
+      if (!mt5Connected || mt5BridgeVersion === '1.0') return;
+      const b = appData.bridge;
+      const baseUrl = String(b.url || 'http://127.0.0.1:8765').replace(/\/+$/, '');
+      try {
+        const res = await fetch(`${baseUrl}/positions`, {
+          method: 'GET',
+          headers: { 'X-Bridge-Token': String(b.token || '') },
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) return;
+        chartPositions = Array.isArray(data.positions) ? data.positions : [];
+        renderPositionsUI();
+        renderPositionPriceLines();
+      } catch (err) {}
+    }
+
+    function renderPositionPriceLines() {
+      if (!candleSeries) return;
+      chartPositionLines.forEach((line) => {
+        try { candleSeries.removePriceLine(line); } catch (e) {}
+      });
+      chartPositionLines = [];
+
+      if (!chartPositions.length) return;
+      chartPositions.forEach((p) => {
+        const pnlStr = formatUSD(p.profit, true);
+        const entryLine = candleSeries.createPriceLine({
+          price: p.price_open,
+          color: p.side === 'BUY' ? '#7C3AED' : '#A21CAF',
+          lineWidth: 2,
+          lineStyle: LightweightCharts.LineStyle.LargeDashed,
+          axisLabelVisible: true,
+          title: `#${p.ticket} ${p.side} ${p.volume.toFixed(2)} (${pnlStr})`,
+        });
+        chartPositionLines.push(entryLine);
+
+        if (p.sl > 0) {
+          chartPositionLines.push(candleSeries.createPriceLine({
+            price: p.sl,
+            color: '#BE123C',
+            lineWidth: 1,
+            lineStyle: LightweightCharts.LineStyle.Dotted,
+            axisLabelVisible: true,
+            title: `Pos SL #${p.ticket}`,
+          }));
+        }
+        if (p.tp > 0) {
+          chartPositionLines.push(candleSeries.createPriceLine({
+            price: p.tp,
+            color: '#0F766E',
+            lineWidth: 1,
+            lineStyle: LightweightCharts.LineStyle.Dotted,
+            axisLabelVisible: true,
+            title: `Pos TP #${p.ticket}`,
+          }));
+        }
+      });
+    }
+
+    function renderPositionsUI() {
+      const count = chartPositions.length;
+      const navBadge = document.getElementById('nav-pos-badge');
+      if (count > 0) {
+        navBadge.textContent = count;
+        navBadge.classList.remove('hidden');
+      } else {
+        navBadge.classList.add('hidden');
+      }
+
+      document.getElementById('pos-count-pill').textContent = `${count} lệnh`;
+      const totalPnl = chartPositions.reduce((s, p) => s + (Number(p.profit) || 0), 0);
+      const pnlPill = document.getElementById('pos-total-pnl');
+      pnlPill.textContent = `Floating PnL: ${formatUSD(totalPnl, totalPnl !== 0)}`;
+      pnlPill.className = totalPnl > 0
+        ? 'px-2.5 py-0.5 rounded-full bg-[#CFF1EF] text-[11px] font-mono font-extrabold text-[#0F5257]'
+        : totalPnl < 0
+        ? 'px-2.5 py-0.5 rounded-full bg-[#FFE4E6] text-[11px] font-mono font-extrabold text-[#BE123C]'
+        : 'px-2.5 py-0.5 rounded-full bg-[#E8FAF9] text-[11px] font-mono font-extrabold text-[#0F5257]';
+
+      const emptyEl = document.getElementById('positions-empty');
+      const wrapEl = document.getElementById('positions-table-wrap');
+      if (!count) {
+        emptyEl.classList.remove('hidden');
+        wrapEl.classList.add('hidden');
+        emptyEl.textContent = mt5Connected
+          ? 'Hiện không có lệnh NAS100 nào đang mở trên MT5.'
+          : 'Chưa có lệnh NAS100 nào đang mở trên MT5 (hoặc chưa bật kết nối MT5 Bridge).';
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      wrapEl.classList.remove('hidden');
+
+      const digits = getChartDigits();
+      const tbody = document.getElementById('positions-table-body');
+      tbody.innerHTML = chartPositions.map((p) => {
+        const sideCls = p.side === 'BUY' ? 'bg-[#CFF1EF] text-[#0F5257]' : 'bg-[#FBCFFC] text-[#2A1B38]';
+        const pnlCls = p.profit > 0 ? 'text-[#0F5257]' : p.profit < 0 ? 'text-[#BE123C]' : 'text-[#2A1B38]';
+        const isPendingClose = posPendingCloseTicket === p.ticket;
+        return `
+          <tr class="hover:bg-[#FDF7FE]/70">
+            <td class="py-2.5 px-4 font-bold text-[#6E5B7E]">#${p.ticket}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <span class="px-1.5 py-0.5 rounded-md text-[10px] font-sans font-extrabold ${sideCls}">${p.side}</span>
+              <strong class="ml-1 text-[#2A1B38]">${Number(p.volume).toFixed(2)} Lot</strong>
+            </td>
+            <td class="py-2.5 px-3 whitespace-nowrap text-[#2A1B38]">
+              ${Number(p.price_open).toFixed(digits)} <span class="text-[#BE79DF]">→</span> <strong>${Number(p.price_current).toFixed(digits)}</strong>
+            </td>
+            <td class="py-2.5 px-3 text-[#BE123C]">${p.sl > 0 ? Number(p.sl).toFixed(digits) : '—'}</td>
+            <td class="py-2.5 px-3 text-[#0F5257]">${p.tp > 0 ? Number(p.tp).toFixed(digits) : '—'}</td>
+            <td class="py-2.5 px-3 text-right font-black ${pnlCls} tabular-nums">${formatUSD(p.profit, true)}</td>
+            <td class="py-2.5 px-4 text-right whitespace-nowrap font-sans">
+              <div class="inline-flex items-center gap-1.5">
+                <button type="button" data-pos-be="${p.ticket}" class="px-2.5 py-1 rounded-lg bg-[#E8FAF9] hover:bg-[#CFF1EF] text-[#0F5257] text-[10px] font-extrabold cursor-pointer">
+                  Dời SL → BE
+                </button>
+                <button type="button" data-pos-close="${p.ticket}" class="px-2.5 py-1 rounded-lg ${isPendingClose ? 'bg-[#BE123C] text-[#FFFFFF]' : 'bg-[#FFE4E6] hover:bg-[#FECDD3] text-[#BE123C]'} text-[10px] font-extrabold cursor-pointer">
+                  ${isPendingClose ? 'Bấm lại Đóng!' : 'Đóng lệnh'}
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      tbody.querySelectorAll('[data-pos-be]').forEach((btn) => {
+        btn.addEventListener('click', () => movePositionToBE(Number(btn.dataset.posBe)));
+      });
+      tbody.querySelectorAll('[data-pos-close]').forEach((btn) => {
+        btn.addEventListener('click', () => closeMt5Position(Number(btn.dataset.posClose)));
+      });
+    }
+
+    async function movePositionToBE(ticket) {
+      if (!mt5Connected) return;
+      const baseUrl = String(appData.bridge.url || 'http://127.0.0.1:8765').replace(/\/+$/, '');
+      try {
+        const res = await fetch(`${baseUrl}/modify`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Bridge-Token': String(appData.bridge.token || ''),
+          },
+          body: JSON.stringify({ ticket, action_mode: 'be', be_offset: 0 }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        showToast(`✓ Đã dời SL lệnh #${ticket} về Hòa vốn (${data.sl})`);
+        fetchMt5Positions();
+      } catch (err) {
+        showToast(`Không dời BE được: ${err.message}`);
+      }
+    }
+
+    async function closeMt5Position(ticket) {
+      if (!mt5Connected) return;
+      if (posPendingCloseTicket !== ticket) {
+        posPendingCloseTicket = ticket;
+        renderPositionsUI();
+        showToast(`Bấm lại nút Đóng lệnh #${ticket} trong 4 giây để xác nhận!`);
+        if (posPendingCloseTimer) clearTimeout(posPendingCloseTimer);
+        posPendingCloseTimer = setTimeout(() => {
+          posPendingCloseTicket = null;
+          renderPositionsUI();
+        }, 4000);
+        return;
+      }
+
+      posPendingCloseTicket = null;
+      if (posPendingCloseTimer) clearTimeout(posPendingCloseTimer);
+      const baseUrl = String(appData.bridge.url || 'http://127.0.0.1:8765').replace(/\/+$/, '');
+      try {
+        const res = await fetch(`${baseUrl}/close`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Bridge-Token': String(appData.bridge.token || ''),
+          },
+          body: JSON.stringify({ ticket, deviation: Math.max(5, parseInt(appData.bridge.deviation, 10) || 50) }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        showToast(`✓ Đã đóng lệnh #${ticket} @ ${data.price} (${formatUSD(data.profit, true)})`);
+        fetchMt5Positions();
+        fetchMt5Status(false);
+      } catch (err) {
+        showToast(`Lỗi đóng lệnh #${ticket}: ${err.message}`);
+      }
+    }
+
+    function startChartLiveLoops() {
+      stopChartLiveLoops();
+      if (!mt5Connected || mt5BridgeVersion === '1.0') return;
+      if (activeTab === 'chart') {
+        fetchMt5Candles(true);
+      }
+      fetchMt5Positions();
+      chartPollTimer = setInterval(() => {
+        if (activeTab === 'chart' && mt5Connected) {
+          fetchMt5Candles(false);
+        }
+      }, 1000);
+      chartPosPollTimer = setInterval(() => {
+        if (mt5Connected) {
+          fetchMt5Positions();
+        }
+      }, 1500);
+    }
+
+    function stopChartLiveLoops() {
+      if (chartPollTimer) { clearInterval(chartPollTimer); chartPollTimer = null; }
+      if (chartPosPollTimer) { clearInterval(chartPosPollTimer); chartPosPollTimer = null; }
+    }
+
+    function startDemoChart() {
+      stopDemoChart(false);
+      chartDemoMode = true;
+      const tfSecMap = { M1: 60, M2: 120, M3: 180, M5: 300, M15: 900, M30: 1800, H1: 3600 };
+      const stepSec = tfSecMap[appData.chart.timeframe] || 60;
+      const nowSec = Math.floor(Date.now() / 1000);
+      const startSec = Math.floor(nowSec / stepSec) * stepSec - 220 * stepSec;
+
+      let price = Number(appData.settings.priceEst) || 26850;
+      const bars = [];
+      for (let i = 0; i <= 220; i++) {
+        const t = startSec + i * stepSec;
+        const open = price;
+        const delta = (Math.random() - 0.49) * 14;
+        const close = Number((open + delta).toFixed(2));
+        const high = Number((Math.max(open, close) + Math.random() * 8).toFixed(2));
+        const low = Number((Math.min(open, close) - Math.random() * 8).toFixed(2));
+        bars.push({ time: t, open, high, low, close, volume: Math.floor(40 + Math.random() * 220) });
+        price = close;
+      }
+
+      chartRawCandles = bars;
+      chartPlan.userDragged = false;
+      updateMt5ConnectionUI();
+      renderCandlesFull(true);
+      document.getElementById('chart-last-update').textContent = `Chế độ DEMO (${appData.chart.timeframe}) • Thử kéo đường SL/TP ngay trên nến!`;
+      showToast('Đã bật biểu đồ mẫu (Demo) — hãy thử kéo đường SL đỏ / TP xanh trên biểu đồ!');
+
+      chartDemoTimer = setInterval(() => {
+        if (!chartDemoMode || !chartRawCandles.length || !candleSeries) return;
+        const last = chartRawCandles[chartRawCandles.length - 1];
+        const move = (Math.random() - 0.5) * 3.5;
+        last.close = Number((last.close + move).toFixed(2));
+        last.high = Math.max(last.high, last.close);
+        last.low = Math.min(last.low, last.close);
+        last.volume += Math.floor(1 + Math.random() * 5);
+
+        const plottedT = last.time + getChartDisplayOffsetSec();
+        candleSeries.update({ time: plottedT, open: last.open, high: last.high, low: last.low, close: last.close });
+        if (appData.chart.showVolume) {
+          volumeSeries.update({
+            time: plottedT,
+            value: last.volume,
+            color: last.close >= last.open ? 'rgba(16, 185, 129, 0.25)' : 'rgba(225, 29, 72, 0.22)',
+          });
+        }
+        updateMt5ConnectionUI();
+        if (chartPlan.visible) refreshPlanPriceLines();
+      }, 1000);
+    }
+
+    function stopDemoChart(keepData) {
+      chartDemoMode = false;
+      if (chartDemoTimer) { clearInterval(chartDemoTimer); chartDemoTimer = null; }
+      if (!keepData) {
+        chartRawCandles = [];
+      }
+    }
+
+    function renderChartToolbarState() {
+      const ch = appData.chart;
+      document.querySelectorAll('.chart-tf-btn').forEach((b) => {
+        const active = b.dataset.tf === ch.timeframe;
+        b.className = active
+          ? 'chart-tf-btn px-2.5 py-1 rounded-full text-[11px] font-mono font-extrabold cursor-pointer bg-[#BE79DF] text-[#FFFFFF]'
+          : 'chart-tf-btn px-2.5 py-1 rounded-full text-[11px] font-mono font-extrabold cursor-pointer text-[#6E5B7E] hover:text-[#2A1B38]';
+      });
+      document.querySelectorAll('.chart-tz-btn').forEach((b) => {
+        const active = b.dataset.tz === ch.tzMode;
+        b.className = active
+          ? 'chart-tz-btn px-2.5 py-1 rounded-full text-[10px] font-extrabold cursor-pointer bg-[#BE79DF] text-[#FFFFFF]'
+          : 'chart-tz-btn px-2.5 py-1 rounded-full text-[10px] font-extrabold cursor-pointer text-[#6E5B7E] hover:text-[#2A1B38]';
+      });
+      document.querySelectorAll('.chart-tpr-btn').forEach((b) => {
+        const active = Number(b.dataset.chartTpr) === Number(appData.bridge.tpR);
+        b.className = active
+          ? 'chart-tpr-btn px-2.5 py-1 rounded-full text-[10px] font-extrabold cursor-pointer bg-[#BE79DF] text-[#FFFFFF]'
+          : 'chart-tpr-btn px-2.5 py-1 rounded-full text-[10px] font-extrabold cursor-pointer text-[#6E5B7E] hover:text-[#2A1B38]';
+      });
+      document.getElementById('btn-chart-vol-toggle').textContent = ch.showVolume ? 'Tick Vol: Bật' : 'Tick Vol: Tắt';
+      document.getElementById('chart-lock-rr').checked = Boolean(ch.lockRR);
     }
 
     function renderRiskPresets() {
@@ -2819,7 +4176,6 @@
       const p75SL = calcPercentile(sls, 0.75);
       const maxSL = sls.length ? Math.max(...sls) : 0;
 
-      // Fixed Lot an toàn tính theo P75 SL và mức Risk an toàn từ Tab 4 (hoặc 0.5% vốn gốc)
       const refRisk = cap.safeRiskUSD > 0 ? cap.safeRiskUSD : (cap.init * 0.005);
       const safeFixedLot = p75SL > 0 ? floorToStep(refRisk / (p75SL * cs), appData.settings.volStep) : 0;
 
@@ -2837,7 +4193,6 @@
       }
       updateFixedLotSimulator();
 
-      // KPI Tổng quan
       const closed = filtered.filter((t) => t.result !== 'Đang chạy');
       const wins = closed.filter((t) => t.result === 'Win');
       const losses = closed.filter((t) => t.result === 'Loss');
@@ -2872,7 +4227,6 @@
         { label: '≥ 2.00 Lot', min: 2.0, max: 9999 },
       ]);
 
-      // Bảng POI
       const poiRows = OPTIONS.pois
         .map((poi) => {
           const items = filtered.filter((t) => t.poi === poi);
@@ -2897,7 +4251,6 @@
         ? poiRows.join('')
         : '<tr><td colspan="5" class="py-6 text-center font-sans text-[#6E5B7E]">Chưa có dữ liệu.</td></tr>';
 
-      // Bảng Orderflow
       const ofRows = OPTIONS.orderflows
         .map((of) => {
           const items = filtered.filter((t) => (t.orderflows || []).includes(of));
@@ -2922,7 +4275,6 @@
         ? ofRows.join('')
         : '<tr><td colspan="5" class="py-6 text-center font-sans text-[#6E5B7E]">Chưa có dữ liệu.</td></tr>';
 
-      // 6 ô Kỷ luật thực thi
       document.getElementById('stats-discipline-row').innerHTML = OPTIONS.disciplines.map((d) => {
         const items = all.filter((t) => t.discipline === d && t.result !== 'Đang chạy');
         const sumR = items.reduce((acc, t) => acc + (Number(t.r) || 0), 0);
@@ -2941,18 +4293,15 @@
       const cap = computeCapitalState();
       const c = appData.capital;
 
-      // Đồng bộ Header Zone Pill
       const pill = document.getElementById('header-zone-pill');
       pill.className = `flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold border transition-all cursor-pointer shadow-sm ${cap.zoneMeta.pillCls}`;
       document.getElementById('header-zone-dot').className = `w-2 h-2 rounded-full ${cap.zoneMeta.dotCls}`;
       document.getElementById('header-zone-text').textContent = cap.zoneMeta.name;
 
-      // Khối 1 subtext
       const curPctEl = document.getElementById('cap-current-pct');
       curPctEl.textContent = `Đang: ${cap.ddPct >= 0 ? '+' : ''}${cap.ddPct.toFixed(2)}% so với vốn gốc`;
       curPctEl.className = `text-[10px] font-mono font-bold mt-1.5 ${cap.ddPct >= 0 ? 'text-[#0F5257]' : 'text-[#BE123C]'}`;
 
-      // Khối 2: Thanh tiến độ & 4 KPI
       document.getElementById('bar-floor').textContent = formatUSD(cap.floor);
       document.getElementById('bar-initial').textContent = formatUSD(cap.init);
       document.getElementById('bar-target').textContent = formatUSD(cap.targetBal);
@@ -2974,7 +4323,6 @@
       document.getElementById('kpi-to-pass-pct').textContent = `+${cap.toPassPct.toFixed(2)}% vốn gốc`;
       document.getElementById('kpi-profit-days').textContent = `${cap.profitDays} / ${cap.minDays}`;
 
-      // Khối 3: Anti-Blowup Matrix
       const safeBtn = document.getElementById('btn-apply-safe-risk');
       safeBtn.textContent = `Áp dụng Risk an toàn (${formatUSD(cap.safeRiskUSD)} / ${cap.safeRiskPct.toFixed(2)}%) sang Tab 1`;
       safeBtn.dataset.riskUsd = cap.safeRiskUSD.toFixed(2);
@@ -3005,7 +4353,6 @@
         `;
       }).join('');
 
-      // Khối 4: Xác suất & 3 Chiến lược
       const wr = Math.min(95, Math.max(5, Number(c.winrate) || 35)) / 100;
       const rr = Math.max(0.5, Number(c.avgRR) || 3.5);
       const expectancy = wr * rr - (1 - wr);
@@ -3078,7 +4425,6 @@
         });
       });
 
-      // Khối 5: Lộ trình Hồi phục & Về Đích
       const milestones = [
         { label: 'Chặng 1: Thoát vùng sinh tồn (-6%)', goal: cap.init * 0.94, risk: Math.max(1, cap.buffer / 12) },
         { label: 'Chặng 2: Phòng thủ về hòa vốn (0%)', goal: cap.init, risk: cap.init * 0.0025 },
@@ -3113,7 +4459,7 @@
       document.getElementById('roadmap-table-body').innerHTML = roadRows.join('');
     }
 
-    function applyRiskToTab1(riskUSD) {
+    function applyRiskToTab1(riskUSD, stayOnCurrentTab) {
       if (!Number.isFinite(riskUSD) || riskUSD <= 0) {
         showToast('Mức Risk không hợp lệ');
         return;
@@ -3122,8 +4468,8 @@
       appData.calc.riskValue = Number(riskUSD.toFixed(2));
       saveData();
       syncAllInputs();
-      switchTab('calc');
-      showToast(`Đã áp dụng Risk ${formatUSD(riskUSD)} sang Tab 1`);
+      if (!stayOnCurrentTab) switchTab('calc');
+      showToast(`Đã áp dụng Risk ${formatUSD(riskUSD)} (đồng bộ Tab 1 & Tab 5)`);
     }
 
     // ==================== ĐỒNG BỘ GIAO DIỆN ====================
@@ -3135,9 +4481,10 @@
 
       document.querySelectorAll('.tab-btn').forEach((btn) => {
         const active = btn.dataset.tab === tabName;
+        const extraCol = btn.dataset.tab === 'chart' ? ' col-span-2 sm:col-span-1' : '';
         btn.className = active
-          ? 'tab-btn py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer flex items-center justify-center gap-1.5 bg-[#BE79DF] text-[#FFFFFF] shadow-md shadow-[#BE79DF]/30'
-          : 'tab-btn py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer flex items-center justify-center gap-1.5 text-[#6E5B7E] hover:text-[#2A1B38] hover:bg-[#FDF4FE]';
+          ? `tab-btn py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer flex items-center justify-center gap-1.5 bg-[#BE79DF] text-[#FFFFFF] shadow-md shadow-[#BE79DF]/30${extraCol}`
+          : `tab-btn py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer flex items-center justify-center gap-1.5 text-[#6E5B7E] hover:text-[#2A1B38] hover:bg-[#FDF4FE]${extraCol}`;
       });
 
       if (tabName === 'stats') renderStatsTab();
@@ -3153,6 +4500,24 @@
           setTimeout(() => slInput.focus(), 50);
         }
       }
+      if (tabName === 'chart') {
+        renderChartToolbarState();
+        updateMt5ConnectionUI();
+        setTimeout(() => {
+          ensureChartInitialized();
+          const container = document.getElementById('mt5-chart-container');
+          if (chartApi && container && container.clientWidth > 0) {
+            chartApi.applyOptions({ width: container.clientWidth, height: container.clientHeight });
+          }
+          if (mt5Connected && mt5BridgeVersion !== '1.0') {
+            fetchMt5Candles(!chartRawCandles.length);
+            fetchMt5Positions();
+          } else if (chartRawCandles.length) {
+            renderCandlesFull(false);
+          }
+          calculateLot();
+        }, 40);
+      }
     }
 
     function syncAllInputs() {
@@ -3163,7 +4528,6 @@
       document.getElementById('header-subtitle').textContent =
         `Orderflow & Volume Profile • 1 Lot = $${s.contractSize}/giá • Step ${s.volStep}`;
 
-      // Tab 1 inputs
       document.getElementById('calc-balance').value = cap.currentBalance;
       document.getElementById('calc-risk').value = c.riskValue;
       document.getElementById('calc-risk-unit').textContent = c.riskMode === 'percent' ? '%' : '$';
@@ -3206,7 +4570,6 @@
       document.getElementById('sl-box-distance').classList.toggle('hidden', c.slMode !== 'distance');
       document.getElementById('sl-box-price').classList.toggle('hidden', c.slMode !== 'price');
 
-      // Tab 4 inputs
       document.getElementById('cap-preset').value = cap.preset || 'hs1_8';
       document.getElementById('cap-target-pct').value = cap.targetPct;
       document.getElementById('cap-maxloss-pct').value = cap.maxLossPct;
@@ -3220,7 +4583,6 @@
       document.getElementById('cap-personal-daily').value = cap.personalDailyPct;
       document.getElementById('cap-max-consec').value = cap.maxConsecLosses;
 
-      // MT5 Bridge inputs
       const br = appData.bridge;
       document.getElementById('mt5-url').value = br.url;
       document.getElementById('mt5-token').value = br.token;
@@ -3236,8 +4598,9 @@
           ? 'mt5-tpr-btn px-2.5 py-1 rounded-full text-[10px] font-extrabold cursor-pointer bg-[#BE79DF] text-[#FFFFFF]'
           : 'mt5-tpr-btn px-2.5 py-1 rounded-full text-[10px] font-extrabold cursor-pointer text-[#6E5B7E] hover:text-[#2A1B38]';
       });
-      updateMt5ConnectionUI();
 
+      renderChartToolbarState();
+      updateMt5ConnectionUI();
       renderRiskPresets();
       refreshAllViews();
     }
@@ -3259,12 +4622,17 @@
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
       document.getElementById('header-mt5-pill').addEventListener('click', () => {
-        switchTab('calc');
-        document.getElementById('mt5-bridge-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (activeTab === 'chart') {
+          if (mt5Connected || mt5PollTimer) stopMt5Polling();
+          else startMt5Polling();
+        } else {
+          switchTab('calc');
+          document.getElementById('mt5-bridge-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
       });
       document.getElementById('header-zone-pill').addEventListener('click', () => switchTab('capital'));
 
-      // MT5 Bridge Events
+      // MT5 Bridge Events (Tab 1)
       document.getElementById('btn-mt5-toggle').addEventListener('click', () => {
         if (mt5Connected || mt5PollTimer) {
           stopMt5Polling();
@@ -3273,21 +4641,26 @@
           startMt5Polling();
         }
       });
-
       document.getElementById('btn-mt5-config-toggle').addEventListener('click', () => {
         document.getElementById('mt5-config-panel').classList.toggle('hidden');
       });
-
       document.querySelectorAll('.mt5-tpr-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           appData.bridge.tpR = Number(btn.dataset.mt5Tpr) || 0;
           saveData();
+          if (chartRawCandles.length && chartPlan.visible) {
+            const dir = appData.calc.direction;
+            const entry = getLiveEntryForDir(dir);
+            const dist = Math.abs(entry - chartPlan.slPrice) || 20;
+            chartPlan.tpPrice = appData.bridge.tpR > 0
+              ? Number((dir === 'BUY' ? entry + dist * appData.bridge.tpR : entry - dist * appData.bridge.tpR).toFixed(getChartDigits()))
+              : 0;
+          }
           syncAllInputs();
         });
       });
-
-      document.getElementById('btn-mt5-sell').addEventListener('click', () => executeMt5Order('SELL'));
-      document.getElementById('btn-mt5-buy').addEventListener('click', () => executeMt5Order('BUY'));
+      document.getElementById('btn-mt5-sell').addEventListener('click', () => executeMt5Order('SELL', 'tab1'));
+      document.getElementById('btn-mt5-buy').addEventListener('click', () => executeMt5Order('BUY', 'tab1'));
 
       document.getElementById('mt5-url').addEventListener('input', (e) => {
         appData.bridge.url = e.target.value.trim() || 'http://127.0.0.1:8765';
@@ -3316,21 +4689,214 @@
       document.getElementById('mt5-safe-confirm').addEventListener('change', (e) => {
         appData.bridge.safeConfirm = e.target.checked;
         saveData();
-        document.getElementById('mt5-exec-feedback').textContent = e.target.checked
+        const msg = e.target.checked
           ? 'Chế độ an toàn đang bật: bấm 2 lần trong 4 giây để gửi lệnh sang MT5.'
           : 'Chế độ 1 chạm đang bật: bấm BUY/SELL là gửi lệnh ngay lập tức!';
+        document.getElementById('mt5-exec-feedback').textContent = msg;
+        document.getElementById('chart-exec-feedback').textContent = msg;
+      });
+      document.getElementById('btn-download-bridge').addEventListener('click', downloadBridgePyFile);
+      document.getElementById('btn-chart-dl-v2').addEventListener('click', downloadBridgePyFile);
+
+      // ==================== TAB 5: CHARTS MT5 EVENTS ====================
+      document.getElementById('btn-chart-connect').addEventListener('click', () => {
+        if (mt5Connected || mt5PollTimer) {
+          stopMt5Polling();
+          showToast('Đã ngắt kết nối MT5 Bridge');
+        } else {
+          startMt5Polling();
+        }
+      });
+      document.getElementById('btn-overlay-connect').addEventListener('click', () => startMt5Polling());
+      document.getElementById('btn-overlay-demo').addEventListener('click', () => startDemoChart());
+
+      document.querySelectorAll('.chart-tf-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appData.chart.timeframe = btn.dataset.tf;
+          saveData();
+          renderChartToolbarState();
+          if (mt5Connected && mt5BridgeVersion !== '1.0') {
+            fetchMt5Candles(true);
+          } else if (chartDemoMode) {
+            startDemoChart();
+          }
+        });
       });
 
-      document.getElementById('btn-download-bridge').addEventListener('click', () => {
-        const pyCode = buildBridgePythonScript();
-        const blob = new Blob([pyCode], { type: 'text/x-python;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'mt5_bridge.py';
-        a.click();
-        URL.revokeObjectURL(url);
-        showToast('Đã tải file mt5_bridge.py khớp sẵn mã PIN của bạn!');
+      document.querySelectorAll('.chart-tz-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appData.chart.tzMode = btn.dataset.tz;
+          saveData();
+          renderChartToolbarState();
+          if (chartRawCandles.length) renderCandlesFull(false);
+          showToast(btn.dataset.tz === 'vn' ? 'Đã chuyển trục giờ sang Giờ Việt Nam (UTC+7)' : 'Đã chuyển trục giờ sang Giờ Server MT5');
+        });
+      });
+
+      document.getElementById('btn-chart-vol-toggle').addEventListener('click', () => {
+        appData.chart.showVolume = !appData.chart.showVolume;
+        saveData();
+        renderChartToolbarState();
+        if (chartRawCandles.length) renderCandlesFull(false);
+      });
+
+      document.getElementById('btn-chart-fit').addEventListener('click', () => {
+        if (chartApi) chartApi.timeScale().fitContent();
+      });
+
+      document.getElementById('btn-chart-reload').addEventListener('click', () => {
+        if (mt5Connected && mt5BridgeVersion !== '1.0') {
+          fetchMt5Candles(true);
+          fetchMt5Positions();
+          showToast('Đã tải lại nến & vị thế từ MT5');
+        } else if (chartDemoMode) {
+          startDemoChart();
+        } else {
+          startMt5Polling();
+        }
+      });
+
+      document.getElementById('btn-plan-buy').addEventListener('click', () => {
+        if (!chartRawCandles.length) {
+          showToast('Hãy kết nối MT5 hoặc bật Demo trước!');
+          return;
+        }
+        initPlanAroundLivePrice('BUY');
+        showToast('Đã đặt khung BUY quanh giá hiện tại — kéo đường SL/TP để căn lệnh!');
+      });
+
+      document.getElementById('btn-plan-sell').addEventListener('click', () => {
+        if (!chartRawCandles.length) {
+          showToast('Hãy kết nối MT5 hoặc bật Demo trước!');
+          return;
+        }
+        initPlanAroundLivePrice('SELL');
+        showToast('Đã đặt khung SELL quanh giá hiện tại — kéo đường SL/TP để căn lệnh!');
+      });
+
+      document.getElementById('btn-plan-click-sl').addEventListener('click', () => {
+        if (!chartRawCandles.length) {
+          showToast('Hãy kết nối MT5 hoặc bật Demo trước!');
+          return;
+        }
+        chartPlan.clickPlaceSlMode = !chartPlan.clickPlaceSlMode;
+        updateClickSlModeButton();
+        if (chartPlan.clickPlaceSlMode) {
+          showToast('Hãy click vào mức giá muốn đặt SL trên biểu đồ (tự nhận BUY/SELL)');
+        }
+      });
+
+      document.getElementById('btn-plan-clear').addEventListener('click', () => {
+        chartPlan.visible = false;
+        chartPlan.clickPlaceSlMode = false;
+        updateClickSlModeButton();
+        clearPlanPriceLines();
+        document.getElementById('chart-drag-hint').classList.add('hidden');
+      });
+
+      document.getElementById('chart-lock-rr').addEventListener('change', (e) => {
+        appData.chart.lockRR = e.target.checked;
+        saveData();
+      });
+
+      document.querySelectorAll('.chart-dir-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const newDir = btn.dataset.cdir;
+          if (chartRawCandles.length) {
+            initPlanAroundLivePrice(newDir);
+          } else {
+            appData.calc.direction = newDir;
+            saveData();
+            syncAllInputs();
+          }
+        });
+      });
+
+      document.querySelectorAll('.chart-qrisk-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          appData.calc.riskMode = 'percent';
+          appData.calc.riskValue = parseFloat(btn.dataset.criskPct);
+          saveData();
+          syncAllInputs();
+          showToast(`Đã đặt Risk ${appData.calc.riskValue}% (đồng bộ Tab 1)`);
+        });
+      });
+
+      document.getElementById('btn-chart-safe-risk').addEventListener('click', () => {
+        const cap = computeCapitalState();
+        applyRiskToTab1(cap.safeRiskUSD, true);
+      });
+
+      document.getElementById('chart-sl-input').addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        if (!Number.isFinite(val) || val <= 0 || !chartRawCandles.length) return;
+        const dir = appData.calc.direction;
+        const entry = getLiveEntryForDir(dir);
+        if ((dir === 'BUY' && val >= entry) || (dir === 'SELL' && val <= entry)) return;
+        chartPlan.visible = true;
+        chartPlan.slPrice = val;
+        chartPlan.userDragged = true;
+        const dist = Math.abs(entry - val);
+        if (appData.chart.lockRR && Number(appData.bridge.tpR) > 0) {
+          const tpR = Number(appData.bridge.tpR);
+          chartPlan.tpPrice = Number((dir === 'BUY' ? entry + dist * tpR : entry - dist * tpR).toFixed(getChartDigits()));
+        }
+        syncCalcFromChartSlDistance(dist, entry, val);
+        refreshPlanPriceLines();
+        calculateLot();
+      });
+
+      document.getElementById('chart-tp-input').addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        if (!Number.isFinite(val) || val < 0 || !chartRawCandles.length) return;
+        chartPlan.visible = true;
+        chartPlan.tpPrice = val;
+        refreshPlanPriceLines();
+        calculateLot();
+      });
+
+      document.querySelectorAll('.chart-tpr-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const rMult = Number(btn.dataset.chartTpr) || 0;
+          appData.bridge.tpR = rMult;
+          saveData();
+          if (chartRawCandles.length) {
+            const dir = appData.calc.direction;
+            const entry = getLiveEntryForDir(dir);
+            const dist = chartPlan.slPrice > 0 ? Math.abs(entry - chartPlan.slPrice) : 20;
+            chartPlan.visible = true;
+            chartPlan.tpPrice = rMult > 0
+              ? Number((dir === 'BUY' ? entry + dist * rMult : entry - dist * rMult).toFixed(getChartDigits()))
+              : 0;
+            refreshPlanPriceLines();
+          }
+          syncAllInputs();
+        });
+      });
+
+      document.getElementById('btn-chart-sell').addEventListener('click', () => executeMt5Order('SELL', 'chart'));
+      document.getElementById('btn-chart-buy').addEventListener('click', () => executeMt5Order('BUY', 'chart'));
+
+      document.getElementById('btn-chart-copy-lot').addEventListener('click', () => {
+        const lotText = document.getElementById('chart-out-lot').textContent;
+        copyTextToClipboard(lotText);
+        showToast(`Đã sao chép ${lotText} Lot vào bộ nhớ tạm!`);
+      });
+
+      document.getElementById('btn-chart-quick-log').addEventListener('click', () => {
+        const res = calculateLot();
+        resetJournalForm(res);
+        switchTab('journal');
+        showToast('Đã chuyển thông số từ Chart sang Nhật ký ATAS X');
+      });
+
+      document.getElementById('btn-refresh-positions').addEventListener('click', () => {
+        if (!mt5Connected) {
+          showToast('Hãy kết nối MT5 trước để lấy danh sách vị thế đang mở');
+          return;
+        }
+        fetchMt5Positions();
+        showToast('Đã làm mới vị thế MT5');
       });
 
       // Tab 1 Events
@@ -3352,6 +4918,7 @@
       document.querySelectorAll('.calc-dir-btn').forEach((b) => {
         b.addEventListener('click', () => {
           appData.calc.direction = b.dataset.dir;
+          chartPlan.userDragged = false;
           saveData();
           syncAllInputs();
         });
@@ -3385,6 +4952,7 @@
       const slInputEl = document.getElementById('calc-sl');
       slInputEl.addEventListener('input', (e) => {
         appData.calc.slDistance = Math.max(0, parseFloat(e.target.value) || 0);
+        chartPlan.userDragged = false;
         saveData();
         calculateLot();
       });
@@ -3398,6 +4966,7 @@
       document.querySelectorAll('.sl-preset-btn').forEach((b) => {
         b.addEventListener('click', () => {
           appData.calc.slDistance = parseFloat(b.dataset.slset);
+          chartPlan.userDragged = false;
           slInputEl.value = appData.calc.slDistance;
           saveData();
           calculateLot();
@@ -3408,6 +4977,7 @@
         b.addEventListener('click', () => {
           const delta = parseFloat(b.dataset.slstep);
           appData.calc.slDistance = Math.max(1, Number(((Number(appData.calc.slDistance) || 0) + delta).toFixed(1)));
+          chartPlan.userDragged = false;
           slInputEl.value = appData.calc.slDistance;
           saveData();
           calculateLot();
@@ -3638,6 +5208,7 @@
                 calc: { ...DEFAULT_DATA.calc, ...(p.calc || {}) },
                 capital: { ...DEFAULT_DATA.capital, ...(p.capital || {}) },
                 bridge: { ...DEFAULT_DATA.bridge, ...(p.bridge || {}) },
+                chart: { ...DEFAULT_DATA.chart, ...(p.chart || {}) },
                 journal: p.journal.map(normalizeTrade),
               };
               saveData();

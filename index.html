@@ -204,7 +204,7 @@
               <!-- Số dư -->
               <div class="sm:col-span-8">
                 <div class="flex items-center justify-between gap-2 mb-2">
-                  <label for="calc-balance" class="text-[11px] font-extrabold uppercase tracking-wider text-[#6E5B7E]">
+                  <label id="calc-balance-label" for="calc-balance" class="text-[11px] font-extrabold uppercase tracking-wider text-[#6E5B7E]">
                     1. Số dư hiện tại (USD)
                   </label>
                   <div class="inline-flex p-0.5 rounded-full bg-[#FDF4FE] border border-[#F6D8F8]">
@@ -214,8 +214,9 @@
                 </div>
                 <div class="relative">
                   <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-base font-mono font-bold text-[#6E5B7E]">$</span>
-                  <input id="calc-balance" type="number" step="0.01" min="1" class="input-pastel w-full pl-8 pr-4 py-3 text-lg font-mono font-extrabold tabular-nums" />
+                  <input id="calc-balance" type="number" step="0.01" min="0" class="input-pastel w-full pl-8 pr-4 py-3 text-lg font-mono font-extrabold tabular-nums" />
                 </div>
+                <div id="calc-balance-hint" class="text-[10px] font-mono text-[#6E5B7E] mt-1">Vốn gốc: $5,000.00</div>
               </div>
 
               <!-- Chiều lệnh -->
@@ -445,6 +446,9 @@
               </div>
             </div>
 
+            <!-- Cảnh báo Stale Data / Mất kết nối sàn -->
+            <div id="mt5-stale-banner" class="hidden px-3 py-2 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[11px] font-bold text-[#B45309]"></div>
+
             <!-- Cảnh báo hàng rào phiên / xác nhận 2 bước -->
             <div id="mt5-guardrail-banner" class="hidden px-3 py-2 rounded-xl bg-[#FFF1F2] border border-[#FECDD3] text-[11px] font-bold text-[#BE123C]"></div>
 
@@ -485,7 +489,7 @@
                 </div>
                 <div class="pt-3 sm:pt-4">
                   <button id="btn-download-bridge" type="button" class="w-full py-2 px-3 rounded-xl bg-[#CFF1EF] hover:bg-[#b5eae6] text-[#0F5257] text-[11px] font-extrabold transition-all cursor-pointer">
-                    Tải file mt5_bridge.py (v2.0)
+                    Tải file mt5_bridge.py (v2.1)
                   </button>
                 </div>
               </div>
@@ -587,7 +591,7 @@
           </div>
           <div class="lg:col-span-1">
             <label for="j-r" class="block text-[10px] font-extrabold text-[#6E5B7E] mb-1">Kết quả R</label>
-            <input id="j-r" type="number" step="0.1" class="w-full px-2.5 py-2 rounded-xl bg-[#E8FAF9] border border-[#CFF1EF] text-xs font-mono font-extrabold text-[#0F5257] focus:outline-none focus:border-[#BE79DF] tabular-nums" />
+            <input id="j-r" type="number" step="0.1" data-allow-neg="1" class="w-full px-2.5 py-2 rounded-xl bg-[#E8FAF9] border border-[#CFF1EF] text-xs font-mono font-extrabold text-[#0F5257] focus:outline-none focus:border-[#BE79DF] tabular-nums" />
           </div>
           <div class="lg:col-span-2">
             <label for="j-pnl" class="block text-[10px] font-extrabold text-[#6E5B7E] mb-1">PnL ($)</label>
@@ -1216,8 +1220,8 @@
 
       <!-- Cảnh báo nếu cầu nối đang chạy bản cũ v1 -->
       <div id="chart-v1-warning" class="hidden p-4 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] text-xs font-bold text-[#B45309] flex flex-wrap items-center justify-between gap-2">
-        <span>Cầu nối MT5 hiện tại đang chạy bản cũ (v1.0) chưa có cổng lấy nến. Hãy đóng cửa sổ đen cũ và mở lại file <code>Bat_MT5_Bridge.bat</code> để chạy bản v2.0!</span>
-        <button id="btn-chart-dl-v2" type="button" class="px-3 py-1.5 rounded-full bg-[#BE79DF] text-[#FFFFFF] text-[11px] font-extrabold cursor-pointer">Tải mt5_bridge.py v2.0</button>
+        <span>Cầu nối MT5 hiện tại đang chạy bản cũ (v1.0) chưa có cổng lấy nến. Hãy đóng cửa sổ đen cũ và mở lại file <code>Bat_MT5_Bridge.bat</code> để chạy bản v2.1!</span>
+        <button id="btn-chart-dl-v2" type="button" class="px-3 py-1.5 rounded-full bg-[#BE79DF] text-[#FFFFFF] text-[11px] font-extrabold cursor-pointer">Tải mt5_bridge.py v2.1</button>
       </div>
 
       <!-- Khối chính 2 cột: Biểu đồ (8/12) + Bảng Căn lệnh & Đồng bộ Tab 1 (4/12) -->
@@ -1370,6 +1374,9 @@
               </div>
             </div>
           </div>
+
+          <!-- Cảnh báo Stale Data / Mất kết nối sàn -->
+          <div id="chart-stale-banner" class="hidden px-3 py-2 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[11px] font-bold text-[#B45309]"></div>
 
           <!-- Cảnh báo hàng rào an toàn The5ers -->
           <div id="chart-guardrail-banner" class="hidden px-3 py-2 rounded-xl bg-[#FFF1F2] border border-[#FECDD3] text-[11px] font-bold text-[#BE123C]"></div>
@@ -1587,6 +1594,12 @@
         lockRR: true,
         planVisible: true,
       },
+      ui: {
+        activeTab: 'calc',
+        journalFilter: 'ALL',
+        statsFilter: 'all',
+        autoBalance: true,
+      },
       journal: [],
     };
 
@@ -1598,12 +1611,22 @@
     let clearAllPending = false;
     let clearAllTimer = null;
     let toastTimer = null;
+    let tabSwitchTimer = null;
+    let storageWarned = false;
+    let lastStatsAvgSL = 0;
+    let lastStatsMaxSL = 0;
 
-    // Trạng thái kết nối MT5 Bridge Live
+    // Trạng thái kết nối MT5 Bridge Live & chống Race Condition / Stale Data
     let mt5Connected = false;
     let mt5BridgeVersion = '1.0';
+    let mt5SessionSeq = 0;
     let mt5PollTimer = null;
+    let mt5StaleTimer = null;
     let mt5Busy = false;
+    let mt5ConnectInFlight = false;
+    let mt5StatusInFlight = false;
+    let chartCandlesInFlight = false;
+    let chartPosInFlight = false;
     let mt5CooldownUntil = 0;
     let mt5CooldownTimer = null;
     let mt5PendingSide = null;
@@ -1620,6 +1643,10 @@
       login: '',
       digits: 2,
       brokerOffsetSec: 7200,
+      lastFetchedAt: 0,
+      tickAgeSec: 0,
+      terminalConnected: true,
+      tradeAllowed: true,
     };
 
     // Trạng thái Tab 5: Charts MT5 & Positions
@@ -1637,6 +1664,7 @@
     let chartPositionLines = [];
     let posPendingCloseTicket = null;
     let posPendingCloseTimer = null;
+    const posBusyTickets = new Set();
 
     // Kế hoạch SL/TP trên biểu đồ
     let chartPlan = {
@@ -1664,6 +1692,162 @@
     };
 
     // ==================== TIỆN ÍCH CHUNG ====================
+    function roundMoney(val) {
+      const n = Number(val);
+      if (!Number.isFinite(n)) return 0;
+      return Math.round((n + Number.EPSILON) * 100) / 100;
+    }
+
+    function numOr(val, fallback, min, max) {
+      if (val === null || val === undefined || val === '') return fallback;
+      const n = Number(val);
+      if (!Number.isFinite(n)) return fallback;
+      let out = n;
+      if (min !== undefined && out < min) out = min;
+      if (max !== undefined && out > max) out = max;
+      return out;
+    }
+
+    function parseLocaleNumber(raw) {
+      if (typeof raw === 'number') return Number.isFinite(raw) ? raw : NaN;
+      let s = String(raw || '').trim().replace(/[\s$₫€£%]/g, '');
+      if (!s) return NaN;
+      const hasComma = s.includes(',');
+      const hasDot = s.includes('.');
+      if (hasComma && hasDot) {
+        // Nếu dấu phẩy đứng sau dấu chấm (vd: 26.850,50) -> dấu phẩy là thập phân
+        if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+          s = s.replace(/\./g, '').replace(',', '.');
+        } else {
+          // Kiểu Mỹ: 4,524.40 -> dấu phẩy là ngăn hàng nghìn
+          s = s.replace(/,/g, '');
+        }
+      } else if (hasComma) {
+        const parts = s.split(',');
+        if (parts.length === 2 && parts[1].length !== 3) {
+          s = s.replace(',', '.');
+        } else if (parts.length > 2) {
+          s = s.replace(/,/g, '');
+        } else {
+          // 1 dấu phẩy với 3 chữ số phía sau (vd: 4,500 hoặc 0,125)
+          s = parts[0] === '0' || parts[0] === '-0' ? s.replace(',', '.') : s.replace(/,/g, '');
+        }
+      }
+      const n = Number(s);
+      return Number.isFinite(n) ? n : NaN;
+    }
+
+    function makeClientReqId(prefix) {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    function validateBridgeUrl(urlStr) {
+      const clean = String(urlStr || '').trim().replace(/\/+$/, '');
+      if (!clean) {
+        return { ok: false, error: 'Chưa nhập địa chỉ Local Bridge (mặc định http://127.0.0.1:8765).' };
+      }
+      let parsed;
+      try {
+        parsed = new URL(clean);
+      } catch (e) {
+        return { ok: false, error: `Địa chỉ Bridge không hợp lệ: "${clean}". Hãy nhập dạng http://127.0.0.1:8765` };
+      }
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+        return { ok: false, error: 'Giao thức Bridge phải là http:// hoặc https://' };
+      }
+      const isLoopback = ['127.0.0.1', 'localhost', '[::1]'].includes(parsed.hostname.toLowerCase());
+      if (window.location.protocol === 'https:' && parsed.protocol === 'http:' && !isLoopback) {
+        return {
+          ok: false,
+          isMixedContent: true,
+          error: `Trình duyệt chặn Mixed Content: trang HTTPS không thể gọi HTTP ngoài máy (${parsed.hostname}). Hãy dùng http://127.0.0.1:8765 trên chính PC chạy MT5!`,
+        };
+      }
+      return { ok: true, baseUrl: clean };
+    }
+
+    async function fetchBridgeJson(path, fetchOpts, timeoutMs) {
+      const check = validateBridgeUrl(appData.bridge.url);
+      if (!check.ok) {
+        throw new Error(check.error);
+      }
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const ms = timeoutMs || 4000;
+      let timer = null;
+      if (controller) {
+        timer = setTimeout(() => controller.abort(), ms);
+      }
+      try {
+        const res = await fetch(`${check.baseUrl}${path}`, {
+          ...(fetchOpts || {}),
+          signal: controller ? controller.signal : undefined,
+        });
+        const rawText = await res.text();
+        let data = null;
+        try {
+          data = rawText ? JSON.parse(rawText) : null;
+        } catch (parseErr) {
+          throw new Error(`Phản hồi không phải JSON hợp lệ (HTTP ${res.status}) — kiểm tra đúng địa chỉ ${check.baseUrl}`);
+        }
+        if (!res.ok || !data || data.ok === false) {
+          throw new Error((data && data.error) || `Lỗi HTTP ${res.status}`);
+        }
+        return data;
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          throw new Error(`Quá thời gian phản hồi (${(ms / 1000).toFixed(0)}s) — kiểm tra cửa sổ đen MT5 Bridge có bị tạm dừng (QuickEdit) không!`);
+        }
+        throw err;
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
+    function getMt5FreshnessState() {
+      if (!mt5Connected) {
+        return { isHardStale: true, isSoftStale: false, fetchAgeSec: 0, tickAgeSec: 0, message: '' };
+      }
+      const fetchAgeSec = mt5Live.lastFetchedAt > 0 ? Math.floor((Date.now() - mt5Live.lastFetchedAt) / 1000) : 0;
+      const tickAgeSec = Number(mt5Live.tickAgeSec) || 0;
+      if (mt5Live.terminalConnected === false) {
+        return {
+          isHardStale: true,
+          isSoftStale: true,
+          fetchAgeSec,
+          tickAgeSec,
+          message: 'MT5 đang mất kết nối máy chủ sàn (No connection) — tạm khóa nút vào lệnh để tránh giá cũ!',
+        };
+      }
+      if (fetchAgeSec > 5) {
+        return {
+          isHardStale: true,
+          isSoftStale: true,
+          fetchAgeSec,
+          tickAgeSec,
+          message: `Dữ liệu Bridge bị trễ ${fetchAgeSec} giây (tab chạy nền hoặc MT5 lag) — đang chờ nhịp giá mới...`,
+        };
+      }
+      if (mt5Live.tradeAllowed === false) {
+        return {
+          isHardStale: true,
+          isSoftStale: true,
+          fetchAgeSec,
+          tickAgeSec,
+          message: 'Nút Algo Trading trên MT5 đang TẮT — hãy bật màu xanh trên phần mềm MT5 để cho phép khớp lệnh!',
+        };
+      }
+      if (mt5BridgeVersion !== '1.0' && tickAgeSec > 15) {
+        return {
+          isHardStale: false,
+          isSoftStale: true,
+          fetchAgeSec,
+          tickAgeSec,
+          message: `Lưu ý Stale Data: Giá NAS100 trên MT5 đã đứng yên ${tickAgeSec} giây (thị trường có thể đang đóng hoặc thanh khoản thấp).`,
+        };
+      }
+      return { isHardStale: false, isSoftStale: false, fetchAgeSec, tickAgeSec, message: '' };
+    }
+
     function formatUSD(val, withSign) {
       const n = Number(val) || 0;
       const abs = Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -1770,31 +1954,119 @@
 
     // ==================== LƯU TRỮ DỮ LIỆU ====================
     function normalizeTrade(t) {
+      if (!t || typeof t !== 'object') return null;
+      const grade = OPTIONS.grades.includes(t.grade) ? t.grade : 'B';
       const score = Number.isFinite(Number(t.checklistScore))
-        ? Number(t.checklistScore)
-        : (t.grade === 'A+' ? 6 : t.grade === 'B' ? 3 : 1);
+        ? Math.max(0, Math.min(10, Number(t.checklistScore)))
+        : (grade === 'A+' ? 6 : grade === 'B' ? 3 : 1);
       return {
-        id: t.id || ('t_' + Date.now() + '_' + Math.floor(Math.random() * 1000)),
-        datetime: t.datetime || getLocalDatetimeString(),
+        id: String(t.id || ('t_' + Date.now() + '_' + Math.floor(Math.random() * 1000))),
+        datetime: typeof t.datetime === 'string' && t.datetime ? t.datetime : getLocalDatetimeString(),
         direction: t.direction === 'SELL' ? 'SELL' : 'BUY',
-        sl: Number(t.sl) || 0,
-        lot: Number(t.lot) || 0,
-        risk: Number(t.risk) || 0,
+        sl: Math.max(0, numOr(t.sl, 0, 0)),
+        lot: Math.max(0, numOr(t.lot, 0, 0)),
+        risk: Math.max(0, numOr(t.risk, 0, 0)),
         result: OPTIONS.results.includes(t.result) ? t.result : 'Win',
-        r: Number(t.r) || 0,
-        pnl: Number(t.pnl) || 0,
+        r: numOr(t.r, 0),
+        pnl: roundMoney(numOr(t.pnl, 0)),
         state: OPTIONS.states.includes(t.state) ? t.state : 'Balanced',
         poi: OPTIONS.pois.includes(t.poi) ? t.poi : 'VAL',
-        setup: t.setup === 'Failed Auction' ? 'Failed Breakout' : (t.setup || 'Failed Breakout'),
-        orderflows: Array.isArray(t.orderflows) ? t.orderflows : [],
+        setup: t.setup === 'Failed Auction' ? 'Failed Breakout' : (OPTIONS.setups.includes(t.setup) ? t.setup : 'Failed Breakout'),
+        orderflows: Array.isArray(t.orderflows) ? t.orderflows.filter((x) => typeof x === 'string') : [],
         entryTiming: OPTIONS.timings.includes(t.entryTiming) ? t.entryTiming : 'Vào ngay nến mạnh',
-        checklistItems: Array.isArray(t.checklistItems) ? t.checklistItems : [],
+        checklistItems: Array.isArray(t.checklistItems) ? t.checklistItems.filter((x) => typeof x === 'string') : [],
         checklistScore: score,
-        vetos: Array.isArray(t.vetos) ? t.vetos : [],
-        grade: OPTIONS.grades.includes(t.grade) ? t.grade : 'B',
+        vetos: Array.isArray(t.vetos) ? t.vetos.filter((x) => typeof x === 'string') : [],
+        grade,
         discipline: OPTIONS.disciplines.includes(t.discipline) ? t.discipline : 'Đúng kỷ luật',
-        image: t.image || '',
-        note: t.note || '',
+        image: typeof t.image === 'string' ? t.image : '',
+        note: typeof t.note === 'string' ? t.note : '',
+      };
+    }
+
+    function sanitizeAppData(p) {
+      if (!p || typeof p !== 'object' || Array.isArray(p)) {
+        return JSON.parse(JSON.stringify(DEFAULT_DATA));
+      }
+      const rs = (p.settings && typeof p.settings === 'object') ? p.settings : {};
+      const rc = (p.calc && typeof p.calc === 'object') ? p.calc : {};
+      const rcap = (p.capital && typeof p.capital === 'object') ? p.capital : {};
+      const rbr = (p.bridge && typeof p.bridge === 'object') ? p.bridge : {};
+      const rch = (p.chart && typeof p.chart === 'object') ? p.chart : {};
+      const rui = (p.ui && typeof p.ui === 'object') ? p.ui : {};
+
+      const posOr = (val, fallback, min, max) => {
+        if (val === null || val === undefined || val === '') return fallback;
+        const n = Number(val);
+        if (!Number.isFinite(n) || n <= 0) return fallback;
+        return Math.min(max, Math.max(min, n));
+      };
+      const volMin = posOr(rs.volMin, DEFAULT_DATA.settings.volMin, 0.01, 100);
+      const volMax = posOr(rs.volMax, DEFAULT_DATA.settings.volMax, volMin, 10000);
+      const validPresets = ['hs1_8', 'hs1_10', 'hs2', 'hg', 'pg', 'bc', 'custom'];
+      const validTfs = ['M1', 'M2', 'M3', 'M5', 'M15', 'M30', 'H1'];
+      const validTabs = ['calc', 'journal', 'stats', 'capital', 'chart'];
+
+      return {
+        settings: {
+          contractSize: posOr(rs.contractSize, DEFAULT_DATA.settings.contractSize, 0.01, 10000),
+          volStep: posOr(rs.volStep, DEFAULT_DATA.settings.volStep, 0.001, 10),
+          volMin,
+          volMax,
+          leverage: posOr(rs.leverage, DEFAULT_DATA.settings.leverage, 1, 2000),
+          priceEst: posOr(rs.priceEst, DEFAULT_DATA.settings.priceEst, 100, 1000000),
+        },
+        calc: {
+          riskBase: rc.riskBase === 'initial' ? 'initial' : 'current',
+          direction: rc.direction === 'SELL' ? 'SELL' : 'BUY',
+          riskMode: rc.riskMode === 'usd' ? 'usd' : 'percent',
+          riskValue: numOr(rc.riskValue, DEFAULT_DATA.calc.riskValue, 0, 1000000),
+          slMode: rc.slMode === 'price' ? 'price' : 'distance',
+          slDistance: numOr(rc.slDistance, DEFAULT_DATA.calc.slDistance, 0, 100000),
+          entryPrice: numOr(rc.entryPrice, DEFAULT_DATA.calc.entryPrice, 0, 1000000),
+          slPrice: numOr(rc.slPrice, DEFAULT_DATA.calc.slPrice, 0, 1000000),
+          useSpread: rc.useSpread !== undefined ? Boolean(rc.useSpread) : DEFAULT_DATA.calc.useSpread,
+          spreadValue: numOr(rc.spreadValue, DEFAULT_DATA.calc.spreadValue, 0, 500),
+        },
+        capital: {
+          preset: validPresets.includes(rcap.preset) ? rcap.preset : DEFAULT_DATA.capital.preset,
+          targetPct: numOr(rcap.targetPct, DEFAULT_DATA.capital.targetPct, 0.5, 100),
+          maxLossPct: numOr(rcap.maxLossPct, DEFAULT_DATA.capital.maxLossPct, 1, 100),
+          dailyPct: numOr(rcap.dailyPct, DEFAULT_DATA.capital.dailyPct, 0, 100),
+          minDays: Math.round(numOr(rcap.minDays, DEFAULT_DATA.capital.minDays, 0, 365)),
+          initialBalance: numOr(rcap.initialBalance, DEFAULT_DATA.capital.initialBalance, 100, 100000000),
+          dayStartBalance: numOr(rcap.dayStartBalance, DEFAULT_DATA.capital.dayStartBalance, 0, 100000000),
+          currentBalance: numOr(rcap.currentBalance, DEFAULT_DATA.capital.currentBalance, 0, 100000000),
+          manualProfitDaysOffset: Math.round(numOr(rcap.manualProfitDaysOffset, 0, -100, 365)),
+          winrate: numOr(rcap.winrate, DEFAULT_DATA.capital.winrate, 5, 95),
+          avgRR: numOr(rcap.avgRR, DEFAULT_DATA.capital.avgRR, 0.5, 50),
+          personalDailyPct: numOr(rcap.personalDailyPct, DEFAULT_DATA.capital.personalDailyPct, 0.1, 100),
+          maxConsecLosses: Math.round(numOr(rcap.maxConsecLosses, DEFAULT_DATA.capital.maxConsecLosses, 1, 50)),
+        },
+        bridge: {
+          url: typeof rbr.url === 'string' && rbr.url.trim() ? rbr.url.trim() : DEFAULT_DATA.bridge.url,
+          token: typeof rbr.token === 'string' ? rbr.token.trim() : DEFAULT_DATA.bridge.token,
+          deviation: Math.round(numOr(rbr.deviation, DEFAULT_DATA.bridge.deviation, 5, 500)),
+          tpR: [0, 2, 3, 4].includes(Number(rbr.tpR)) ? Number(rbr.tpR) : DEFAULT_DATA.bridge.tpR,
+          autoSyncBalance: rbr.autoSyncBalance !== undefined ? Boolean(rbr.autoSyncBalance) : DEFAULT_DATA.bridge.autoSyncBalance,
+          autoSyncSpread: rbr.autoSyncSpread !== undefined ? Boolean(rbr.autoSyncSpread) : DEFAULT_DATA.bridge.autoSyncSpread,
+          autoLogTrade: rbr.autoLogTrade !== undefined ? Boolean(rbr.autoLogTrade) : DEFAULT_DATA.bridge.autoLogTrade,
+          safeConfirm: rbr.safeConfirm !== undefined ? Boolean(rbr.safeConfirm) : DEFAULT_DATA.bridge.safeConfirm,
+        },
+        chart: {
+          timeframe: validTfs.includes(rch.timeframe) ? rch.timeframe : DEFAULT_DATA.chart.timeframe,
+          tzMode: rch.tzMode === 'mt5' ? 'mt5' : 'vn',
+          showVolume: rch.showVolume !== undefined ? Boolean(rch.showVolume) : DEFAULT_DATA.chart.showVolume,
+          lockRR: rch.lockRR !== undefined ? Boolean(rch.lockRR) : DEFAULT_DATA.chart.lockRR,
+          planVisible: rch.planVisible !== undefined ? Boolean(rch.planVisible) : DEFAULT_DATA.chart.planVisible,
+        },
+        ui: {
+          activeTab: validTabs.includes(rui.activeTab) ? rui.activeTab : DEFAULT_DATA.ui.activeTab,
+          journalFilter: ['ALL', 'A+', 'B', 'C'].includes(rui.journalFilter) ? rui.journalFilter : DEFAULT_DATA.ui.journalFilter,
+          statsFilter: rui.statsFilter === 'aplus' ? 'aplus' : 'all',
+          autoBalance: rui.autoBalance !== undefined ? Boolean(rui.autoBalance) : DEFAULT_DATA.ui.autoBalance,
+        },
+        journal: Array.isArray(p.journal) ? p.journal.map(normalizeTrade).filter(Boolean) : [],
       };
     }
 
@@ -1803,14 +2075,7 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (!raw) return JSON.parse(JSON.stringify(DEFAULT_DATA));
         const p = JSON.parse(raw);
-        return {
-          settings: { ...DEFAULT_DATA.settings, ...(p.settings || {}) },
-          calc: { ...DEFAULT_DATA.calc, ...(p.calc || {}) },
-          capital: { ...DEFAULT_DATA.capital, ...(p.capital || {}) },
-          bridge: { ...DEFAULT_DATA.bridge, ...(p.bridge || {}) },
-          chart: { ...DEFAULT_DATA.chart, ...(p.chart || {}) },
-          journal: Array.isArray(p.journal) ? p.journal.map(normalizeTrade) : [],
-        };
+        return sanitizeAppData(p);
       } catch (e) {
         return JSON.parse(JSON.stringify(DEFAULT_DATA));
       }
@@ -1819,7 +2084,13 @@
     function saveData() {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-      } catch (e) {}
+        storageWarned = false;
+      } catch (e) {
+        if (!storageWarned) {
+          storageWarned = true;
+          showToast('Cảnh báo: Không thể lưu vào LocalStorage (hết bộ nhớ hoặc chế độ ẩn danh)! Hãy bấm Sao lưu JSON.');
+        }
+      }
     }
 
     // ==================== LOGIC QUẢN LÝ VỐN (TAB 4 CORE) ====================
@@ -1848,8 +2119,8 @@
 
       const today = getTodayDatePrefix();
       const todayClosed = appData.journal.filter((t) => (t.datetime || '').startsWith(today) && t.result !== 'Đang chạy');
-      const todayPnL = todayClosed.reduce((s, t) => s + (Number(t.pnl) || 0), 0);
-      const todayLoss = todayPnL < 0 ? Math.abs(todayPnL) : 0;
+      const todayPnL = roundMoney(todayClosed.reduce((s, t) => s + (Number(t.pnl) || 0), 0));
+      const todayLoss = todayPnL < 0 ? roundMoney(Math.abs(todayPnL)) : 0;
 
       let consecLosses = 0;
       for (let i = 0; i < todayClosed.length; i++) {
@@ -1862,10 +2133,10 @@
         if (t.result === 'Đang chạy') return;
         const dKey = (t.datetime || '').slice(0, 10);
         if (!dKey) return;
-        dayPnLMap[dKey] = (dayPnLMap[dKey] || 0) + (Number(t.pnl) || 0);
+        dayPnLMap[dKey] = roundMoney((dayPnLMap[dKey] || 0) + (Number(t.pnl) || 0));
       });
-      const minDayThreshold = init * 0.005;
-      const autoProfitDays = Object.values(dayPnLMap).filter((v) => v >= minDayThreshold).length;
+      const minDayThreshold = roundMoney(init * 0.005);
+      const autoProfitDays = Object.values(dayPnLMap).filter((v) => roundMoney(v) >= minDayThreshold).length;
       const profitDays = Math.max(0, autoProfitDays + (Number(c.manualProfitDaysOffset) || 0));
 
       const bufferPctOfInit = (buffer / init) * 100;
@@ -1924,85 +2195,119 @@
     }
 
     // ==================== TAB 1: TÍNH LOT ====================
-    function calculateLot() {
+    function computeLotCore(rawSLVal, effSLVal, capOverride) {
       const s = appData.settings;
       const c = appData.calc;
-      const cap = computeCapitalState();
+      const cap = capOverride || computeCapitalState();
 
       const baseCapital = c.riskBase === 'initial' ? cap.init : cap.curr;
       let targetRiskUSD = 0;
       if (c.riskMode === 'percent') {
-        targetRiskUSD = baseCapital * ((Number(c.riskValue) || 0) / 100);
+        targetRiskUSD = baseCapital * (Math.max(0, Number(c.riskValue) || 0) / 100);
       } else {
-        targetRiskUSD = Number(c.riskValue) || 0;
+        targetRiskUSD = Math.max(0, Number(c.riskValue) || 0);
       }
       const targetRiskPct = baseCapital > 0 ? (targetRiskUSD / baseCapital) * 100 : 0;
-
-      let rawSL = 0;
-      if (c.slMode === 'distance') {
-        rawSL = Math.max(0, Number(c.slDistance) || 0);
-      } else {
-        rawSL = Math.abs((Number(c.entryPrice) || 0) - (Number(c.slPrice) || 0));
-      }
-
-      const spreadAdd = c.useSpread ? Math.max(0, Number(c.spreadValue) || 0) : 0;
-      const effSL = rawSL + spreadAdd;
       const dollarPerPoint = Math.max(0.0001, Number(s.contractSize) || 1);
+      const volStep = Math.max(0.001, Number(s.volStep) || 0.01);
+      const volMin = Math.max(0.01, Number(s.volMin) || 0.01);
+      const volMax = Math.max(volMin, Number(s.volMax) || 500);
 
-      let rawLot = 0;
-      if (effSL > 0 && targetRiskUSD > 0) {
-        rawLot = targetRiskUSD / (effSL * dollarPerPoint);
-      }
-      let finalLot = floorToStep(rawLot, s.volStep);
-
-      const priceRef = c.slMode === 'price' && Number(c.entryPrice) > 0 ? Number(c.entryPrice) : (Number(s.priceEst) || 26850);
-      const marginPerLot = (priceRef * dollarPerPoint) / Math.max(1, Number(s.leverage) || 30);
-      const maxLotByMargin = marginPerLot > 0 ? floorToStep((cap.curr * 0.9) / marginPerLot, s.volStep) : s.volMax;
-
+      let finalLot = 0;
       let statusText = 'An toàn';
       let statusCls = 'bg-[#CFF1EF] text-[#0F5257]';
       let warningMsg = '';
 
-      if (effSL <= 0) {
+      // Bắt buộc có SL gốc > 0 ngay cả khi đang bật Cộng bù Spread (fix lỗi P0 SL=0 -> 4.54 Lot!)
+      if (rawSLVal <= 0 || effSLVal <= 0) {
         finalLot = 0;
         statusText = 'Nhập SL';
         statusCls = 'bg-[#FDF4FE] text-[#6E5B7E]';
-      } else if (finalLot < s.volMin) {
-        finalLot = 0;
-        statusText = 'Dưới Lot Min';
-        statusCls = 'bg-[#FFE4E6] text-[#BE123C]';
-        warningMsg = `Số Lot tính ra nhỏ hơn mức tối thiểu ${s.volMin} của The5ers. Hãy tăng Risk hoặc thu gọn SL.`;
-      } else if (finalLot > s.volMax) {
-        finalLot = s.volMax;
-        statusText = 'Chạm Lot Max';
-        statusCls = 'bg-[#FEF3C7] text-[#B45309]';
-        warningMsg = `Đã giới hạn về khối lượng tối đa ${s.volMax} Lot.`;
-      } else if (maxLotByMargin > 0 && finalLot > maxLotByMargin) {
-        warningMsg = `Vượt ký quỹ ước tính (tối đa ~${maxLotByMargin.toFixed(2)} Lot ở đòn bẩy 1:${s.leverage}). Đã tự hạ về mức an toàn Margin.`;
-        finalLot = maxLotByMargin;
-        statusText = 'Giới hạn Margin';
-        statusCls = 'bg-[#FFE4E6] text-[#BE123C]';
+        warningMsg = 'Vui lòng nhập khoảng cách Stop Loss (> 0) trước khi tính Lot.';
+      } else {
+        const rawLot = targetRiskUSD > 0 ? targetRiskUSD / (effSLVal * dollarPerPoint) : 0;
+        finalLot = floorToStep(rawLot, volStep);
+
+        const priceRef = c.slMode === 'price' && Number(c.entryPrice) > 0 ? Number(c.entryPrice) : (Number(s.priceEst) || 26850);
+        const marginPerLot = (priceRef * dollarPerPoint) / Math.max(1, Number(s.leverage) || 30);
+        const maxLotByMargin = marginPerLot > 0 ? floorToStep((cap.curr * 0.9) / marginPerLot, volStep) : volMax;
+
+        if (finalLot < volMin) {
+          finalLot = 0;
+          statusText = 'Dưới Lot Min';
+          statusCls = 'bg-[#FFE4E6] text-[#BE123C]';
+          warningMsg = `Số Lot tính ra nhỏ hơn mức tối thiểu ${volMin} của The5ers. Hãy tăng Risk hoặc thu gọn SL.`;
+        } else if (finalLot > volMax) {
+          finalLot = volMax;
+          statusText = 'Chạm Lot Max';
+          statusCls = 'bg-[#FEF3C7] text-[#B45309]';
+          warningMsg = `Đã giới hạn về khối lượng tối đa ${volMax} Lot.`;
+        } else if (maxLotByMargin > 0 && finalLot > maxLotByMargin) {
+          warningMsg = `Vượt ký quỹ ước tính (tối đa ~${maxLotByMargin.toFixed(2)} Lot ở đòn bẩy 1:${s.leverage}). Đã tự hạ về mức an toàn Margin.`;
+          finalLot = maxLotByMargin;
+          statusText = 'Giới hạn Margin';
+          statusCls = 'bg-[#FFE4E6] text-[#BE123C]';
+        }
       }
 
-      const actualLoss = finalLot * effSL * dollarPerPoint;
+      const actualLoss = roundMoney(finalLot * effSLVal * dollarPerPoint);
       const actualLossPct = baseCapital > 0 ? (actualLoss / baseCapital) * 100 : 0;
 
-      if (!warningMsg && cap.dailyPct > 0 && actualLoss > cap.dailyLeftUSD) {
+      if (!warningMsg && finalLot > 0 && cap.dailyPct > 0 && actualLoss > cap.dailyLeftUSD) {
         statusText = 'Vượt Daily Loss';
         statusCls = 'bg-[#FFE4E6] text-[#BE123C]';
         warningMsg = `Cảnh báo: Tiền lỗ lệnh này (${formatUSD(actualLoss)}) vượt quá mức Daily Loss còn lại (${formatUSD(cap.dailyLeftUSD)})!`;
-      } else if (!warningMsg && actualLoss > cap.buffer && cap.buffer > 0) {
+      } else if (!warningMsg && finalLot > 0 && actualLoss > cap.buffer && cap.buffer > 0) {
         statusText = 'Nguy cơ cháy';
         statusCls = 'bg-[#FFE4E6] text-[#BE123C]';
         warningMsg = `Cảnh báo: Tiền lỗ vượt khoảng đệm trước sàn cháy (${formatUSD(cap.buffer)})!`;
       }
 
+      return {
+        finalLot,
+        actualLoss,
+        actualLossPct,
+        effSL: rawSLVal > 0 ? effSLVal : 0,
+        rawSL: rawSLVal,
+        direction: c.direction,
+        statusText,
+        statusCls,
+        warningMsg,
+        targetRiskUSD,
+        targetRiskPct,
+        baseCapital,
+      };
+    }
+
+    function calculateLot() {
+      const c = appData.calc;
+      const cap = computeCapitalState();
+
+      let rawSL = 0;
+      if (c.slMode === 'distance') {
+        rawSL = Math.max(0, Number(c.slDistance) || 0);
+      } else {
+        const ep = Math.max(0, Number(c.entryPrice) || 0);
+        const sp = Math.max(0, Number(c.slPrice) || 0);
+        rawSL = ep > 0 && sp > 0 ? Math.abs(ep - sp) : 0;
+      }
+
+      const spreadAdd = c.useSpread ? Math.max(0, Number(c.spreadValue) || 0) : 0;
+      const effSL = rawSL > 0 ? rawSL + spreadAdd : 0;
+      const res = computeLotCore(rawSL, effSL, cap);
+
       // Cập nhật giao diện Tab 1
+      document.getElementById('calc-balance-label').textContent =
+        c.riskBase === 'initial' ? '1. Vốn gốc tính Risk (USD)' : '1. Số dư hiện tại (USD)';
+      document.getElementById('calc-balance-hint').textContent =
+        c.riskBase === 'initial'
+          ? `Số dư hiện tại: ${formatUSD(cap.curr)}`
+          : `Vốn gốc (Initial): ${formatUSD(cap.init)}`;
       document.getElementById('calc-risk-base-label').textContent =
         c.riskBase === 'initial' ? 'Số tiền rủi ro mục tiêu (theo vốn gốc):' : 'Số tiền rủi ro mục tiêu (theo số dư hiện tại):';
-      document.getElementById('calc-risk-target').textContent = `${formatUSD(targetRiskUSD)} (${targetRiskPct.toFixed(2)}%)`;
+      document.getElementById('calc-risk-target').textContent = `${formatUSD(res.targetRiskUSD)} (${res.targetRiskPct.toFixed(2)}%)`;
 
-      document.getElementById('out-lot').textContent = finalLot.toFixed(2);
+      document.getElementById('out-lot').textContent = res.finalLot.toFixed(2);
       const dirBadge = document.getElementById('out-dir-badge');
       dirBadge.textContent = c.direction;
       dirBadge.className = c.direction === 'BUY'
@@ -2010,31 +2315,33 @@
         : 'px-2.5 py-0.5 rounded-full bg-[#FBCFFC] text-[#2A1B38] text-[10px] font-extrabold';
 
       const stBadge = document.getElementById('out-status-badge');
-      stBadge.textContent = statusText;
-      stBadge.className = `px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${statusCls}`;
+      stBadge.textContent = res.statusText;
+      stBadge.className = `px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${res.statusCls}`;
 
       const warnBox = document.getElementById('out-warning-box');
-      if (warningMsg) {
-        warnBox.textContent = warningMsg;
+      if (res.warningMsg) {
+        warnBox.textContent = res.warningMsg;
         warnBox.classList.remove('hidden');
       } else {
         warnBox.classList.add('hidden');
       }
 
-      document.getElementById('out-actual-loss').textContent = `${formatUSD(actualLoss)} (${actualLossPct.toFixed(2)}%)`;
-      document.getElementById('out-eff-sl').textContent = `${effSL.toFixed(1)} điểm giá`;
-      document.getElementById('out-tp-meta').textContent = c.useSpread
-        ? `SL ${rawSL.toFixed(1)} + Spread ${spreadAdd.toFixed(1)}`
-        : `SL ${rawSL.toFixed(1)} (Không bù Spread)`;
+      document.getElementById('out-actual-loss').textContent = `${formatUSD(res.actualLoss)} (${res.actualLossPct.toFixed(2)}%)`;
+      document.getElementById('out-eff-sl').textContent = `${res.effSL.toFixed(1)} điểm giá`;
+      document.getElementById('out-tp-meta').textContent = rawSL <= 0
+        ? 'Chưa nhập SL (> 0)'
+        : (c.useSpread
+          ? `SL ${rawSL.toFixed(1)} + Spread ${spreadAdd.toFixed(1)} = ${res.effSL.toFixed(1)}`
+          : `SL ${rawSL.toFixed(1)} (Không bù Spread)`);
 
       [2, 3, 4].forEach((mult) => {
-        const profit = actualLoss * mult;
-        const pts = effSL * mult;
+        const profit = roundMoney(res.actualLoss * mult);
+        const pts = res.effSL * mult;
         document.getElementById(`out-tp-${mult}r`).textContent = `+${formatUSD(profit)}`;
         document.getElementById(`out-tp-${mult}r-pts`).textContent = `+${pts.toFixed(1)} giá`;
       });
 
-      const personalCapUSD = cap.init * ((Number(appData.capital.personalDailyPct) || 2) / 100);
+      const personalCapUSD = roundMoney(cap.init * (Math.max(0.1, Number(appData.capital.personalDailyPct) || 2) / 100));
       const maxConsec = Math.max(1, Number(appData.capital.maxConsecLosses) || 3);
       const consecBadge = document.getElementById('sess-consec-badge');
       consecBadge.textContent = `${cap.consecLosses}/${maxConsec} lệnh thua liên tiếp`;
@@ -2054,43 +2361,40 @@
       pBar.style.width = `${pctUsed}%`;
       pBar.className = `h-full rounded-full transition-all duration-300 ${pctUsed >= 90 ? 'bg-[#BE123C]' : 'bg-[#BE79DF]'}`;
 
-      const resultObj = { finalLot, actualLoss, effSL, rawSL, direction: c.direction, statusText, statusCls, warningMsg, targetRiskUSD, targetRiskPct };
-      updateMt5OrderButtons(resultObj, cap);
-      updateChartOrderPanel(resultObj, cap);
-      return resultObj;
+      updateMt5OrderButtons(res, cap);
+      updateChartOrderPanel(res, cap);
+      return res;
     }
 
-    // ==================== MT5 LOCAL BRIDGE (v2.0 — CHARTS + POSITIONS + ORDER) ====================
+    // ==================== MT5 LOCAL BRIDGE (v2.1 HARDENED — LOCK + IDEMPOTENCY + STALE CHECK) ====================
     function buildBridgePythonScript() {
       const b = appData.bridge;
       const safeToken = String(b.token || '123456').replace(/"/g, '');
       const safeDev = Math.max(5, parseInt(b.deviation, 10) || 50);
       return [
-        '# mt5_bridge.py — Cau noi cuc bo Web <-> MT5 The5ers (NAS100) [v2.0: Charts + Positions + Modify/Close]',
+        '# mt5_bridge.py — Cau noi cuc bo Web <-> MT5 The5ers (NAS100) [v2.1 Hardened: Lock + Idempotency + Stale Check + CORS Whitelist]',
         '# Cai thu vien 1 lan: pip install MetaTrader5 flask flask-cors',
         '# Chay: py -3.12 mt5_bridge.py',
         '',
-        'import datetime',
-        'import time',
+        'import datetime, math, re, threading, time',
         'import MetaTrader5 as mt5',
         'from flask import Flask, request, jsonify',
         'from flask_cors import CORS',
         '',
         'app = Flask(__name__)',
-        'CORS(app, resources={r"/*": {"origins": "*"}}, allow_headers=["Content-Type", "X-Bridge-Token"], methods=["GET", "POST", "OPTIONS"])',
+        'ALLOWED_ORIGINS = ["https://khangbau0709.github.io", "null", re.compile(r"^http://127\\.0\\.0\\.1(:\\d+)?$"), re.compile(r"^http://localhost(:\\d+)?$")]',
+        'CORS(app, resources={r"/*": {"origins": ALLOWED_ORIGINS}}, allow_headers=["Content-Type", "X-Bridge-Token"], methods=["GET", "POST", "OPTIONS"])',
         '',
         'SYMBOL = "NAS100"',
         `API_TOKEN = "${safeToken}"`,
         `DEFAULT_DEVIATION = ${safeDev}`,
         'MAGIC_NUMBER = 202612',
-        'BRIDGE_VERSION = "2.0"',
-        '',
-        'TIMEFRAME_MAP = {',
-        '    "M1": mt5.TIMEFRAME_M1, "M2": mt5.TIMEFRAME_M2, "M3": mt5.TIMEFRAME_M3,',
-        '    "M5": mt5.TIMEFRAME_M5, "M15": mt5.TIMEFRAME_M15, "M30": mt5.TIMEFRAME_M30,',
-        '    "H1": mt5.TIMEFRAME_H1, "H4": mt5.TIMEFRAME_H4,',
-        '}',
+        'BRIDGE_VERSION = "2.1"',
+        'TIMEFRAME_MAP = {"M1": mt5.TIMEFRAME_M1, "M2": mt5.TIMEFRAME_M2, "M3": mt5.TIMEFRAME_M3, "M5": mt5.TIMEFRAME_M5, "M15": mt5.TIMEFRAME_M15, "M30": mt5.TIMEFRAME_M30, "H1": mt5.TIMEFRAME_H1, "H4": mt5.TIMEFRAME_H4}',
+        'MT5_LOCK = threading.Lock()',
         '_last_live_broker_offset = None',
+        '_recent_reqs = {}',
+        'IDEMPOTENCY_TTL_SEC = 10.0',
         '',
         '@app.after_request',
         'def add_pna_headers(resp):',
@@ -2098,23 +2402,45 @@
         '    resp.headers["Cache-Control"] = "no-store"',
         '    return resp',
         '',
+        '@app.errorhandler(Exception)',
+        'def handle_err(err):',
+        '    return jsonify({"ok": False, "error": f"Loi noi bo Bridge: {str(err)}"}), 500',
+        '',
         'def check_auth():',
         '    if request.headers.get("X-Bridge-Token", "") != API_TOKEN:',
         '        return jsonify({"ok": False, "error": "Sai ma PIN Bridge Token"}), 401',
         '    return None',
         '',
+        'def parse_json_body():',
+        '    d = request.get_json(silent=True)',
+        '    if not isinstance(d, dict): return None, (jsonify({"ok": False, "error": "Du lieu JSON khong hop le"}), 400)',
+        '    return d, None',
+        '',
+        'def get_cached(req_id):',
+        '    if not req_id: return None',
+        '    now = time.time()',
+        '    for k in [k for k, (ts, _) in _recent_reqs.items() if now - ts > IDEMPOTENCY_TTL_SEC]: _recent_reqs.pop(k, None)',
+        '    hit = _recent_reqs.get(req_id)',
+        '    return hit[1] if hit else None',
+        '',
+        'def save_cached(req_id, payload, code):',
+        '    if req_id: _recent_reqs[req_id] = (time.time(), (payload, code))',
+        '',
         'def ensure_mt5():',
-        '    if not mt5.initialize():',
-        '        return False, f"Khong ket noi duoc MT5: {mt5.last_error()}"',
-        '    if not mt5.symbol_select(SYMBOL, True):',
-        '        return False, f"Khong tim thay ma {SYMBOL} trong Market Watch"',
+        '    if not mt5.initialize(): return False, f"Khong ket noi duoc MT5: {mt5.last_error()}"',
+        '    if not mt5.symbol_select(SYMBOL, True): return False, f"Khong tim thay ma {SYMBOL} trong Market Watch"',
         '    return True, "OK"',
         '',
-        'def get_filling_mode(symbol_info):',
-        '    f = symbol_info.filling_mode',
-        '    if f & 2: return mt5.ORDER_FILLING_IOC',
-        '    if f & 1: return mt5.ORDER_FILLING_FOK',
-        '    return mt5.ORDER_FILLING_RETURN',
+        'def get_filling_mode(sym):',
+        '    f = sym.filling_mode',
+        '    return mt5.ORDER_FILLING_IOC if (f & 2) else (mt5.ORDER_FILLING_FOK if (f & 1) else mt5.ORDER_FILLING_RETURN)',
+        '',
+        'def floor_volume(lot, step):',
+        '    if not math.isfinite(lot) or lot <= 0: return 0.0',
+        '    s = step if (step and step > 0) else 0.01',
+        '    s_str = f"{s:.10f}".rstrip("0").rstrip(".")',
+        '    dec = len(s_str.split(".")[1]) if "." in s_str else 0',
+        '    return round(math.floor((lot + 1e-12) / s) * s, dec)',
         '',
         'def estimate_default_eet_offset():',
         '    now_utc = datetime.datetime.now(datetime.timezone.utc)',
@@ -2138,143 +2464,153 @@
         'def status():',
         '    err = check_auth()',
         '    if err: return err',
-        '    ok, msg = ensure_mt5()',
-        '    if not ok: return jsonify({"ok": False, "error": msg}), 500',
-        '    acc, tick, sym = mt5.account_info(), mt5.symbol_info_tick(SYMBOL), mt5.symbol_info(SYMBOL)',
-        '    if not acc or not tick or not sym:',
-        '        return jsonify({"ok": False, "error": "Chua lay duoc du lieu gia/tai khoan"}), 500',
-        '    return jsonify({',
-        '        "ok": True, "version": BRIDGE_VERSION, "capabilities": ["candles", "positions", "modify", "close"],',
-        '        "symbol": SYMBOL, "balance": round(acc.balance, 2), "equity": round(acc.equity, 2),',
-        '        "profit": round(acc.profit, 2), "free_margin": round(acc.margin_free, 2),',
-        '        "bid": round(tick.bid, sym.digits), "ask": round(tick.ask, sym.digits),',
-        '        "spread": round(tick.ask - tick.bid, sym.digits), "digits": sym.digits,',
-        '        "point": sym.point, "stops_level": sym.trade_stops_level,',
-        '        "broker_offset_sec": detect_broker_offset(tick), "server": acc.server, "login": acc.login, "time": int(time.time())',
-        '    })',
+        '    with MT5_LOCK:',
+        '        ok, msg = ensure_mt5()',
+        '        if not ok: return jsonify({"ok": False, "error": msg}), 500',
+        '        acc, tick, sym, term = mt5.account_info(), mt5.symbol_info_tick(SYMBOL), mt5.symbol_info(SYMBOL), mt5.terminal_info()',
+        '        if not acc or not tick or not sym: return jsonify({"ok": False, "error": "Chua lay duoc du lieu gia/tai khoan"}), 500',
+        '        offset, now_utc = detect_broker_offset(tick), int(time.time())',
+        '        tick_utc = int(tick.time) - offset if getattr(tick, "time", 0) > 0 else 0',
+        '        tick_age = max(0, now_utc - tick_utc) if tick_utc > 0 else 99999',
+        '        return jsonify({"ok": True, "version": BRIDGE_VERSION, "capabilities": ["candles", "positions", "modify", "close", "idempotency", "stale_check"], "symbol": SYMBOL, "balance": round(float(acc.balance), 2), "equity": round(float(acc.equity), 2), "profit": round(float(acc.profit), 2), "free_margin": round(float(acc.margin_free), 2), "bid": round(float(tick.bid), sym.digits), "ask": round(float(tick.ask), sym.digits), "spread": round(float(tick.ask - tick.bid), sym.digits), "digits": sym.digits, "point": sym.point, "stops_level": sym.trade_stops_level, "broker_offset_sec": offset, "tick_time_utc": tick_utc, "tick_age_sec": tick_age, "terminal_connected": bool(getattr(term, "connected", True)) if term else True, "trade_allowed": bool(getattr(term, "trade_allowed", True)) if term else True, "server": acc.server, "login": acc.login, "time": now_utc})',
         '',
         '@app.route("/candles", methods=["GET"])',
         'def get_candles():',
         '    err = check_auth()',
         '    if err: return err',
-        '    ok, msg = ensure_mt5()',
-        '    if not ok: return jsonify({"ok": False, "error": msg}), 500',
         '    tf_name = str(request.args.get("tf", "M1")).upper()',
         '    tf_const = TIMEFRAME_MAP.get(tf_name)',
         '    if tf_const is None: return jsonify({"ok": False, "error": f"Khung gio khong ho tro: {tf_name}"}), 400',
         '    count = max(10, min(1500, int(request.args.get("count", 400))))',
-        '    sym, tick = mt5.symbol_info(SYMBOL), mt5.symbol_info_tick(SYMBOL)',
-        '    rates = mt5.copy_rates_from_pos(SYMBOL, tf_const, 0, count)',
-        '    if sym is None or rates is None or len(rates) == 0:',
-        '        return jsonify({"ok": False, "error": f"Khong lay duoc nen {SYMBOL}: {mt5.last_error()}"}), 500',
-        '    digits, offset, candles, last_t = sym.digits, detect_broker_offset(tick), [], -1',
-        '    for r in rates:',
-        '        utc_t = int(r["time"]) - offset',
-        '        if utc_t <= last_t: continue',
-        '        last_t = utc_t',
-        '        candles.append({"time": utc_t, "open": round(float(r["open"]), digits), "high": round(float(r["high"]), digits), "low": round(float(r["low"]), digits), "close": round(float(r["close"]), digits), "volume": int(r["tick_volume"])})',
-        '    return jsonify({"ok": True, "symbol": SYMBOL, "tf": tf_name, "digits": digits, "broker_offset_sec": offset, "bid": round(tick.bid, digits) if tick else 0.0, "ask": round(tick.ask, digits) if tick else 0.0, "spread": round(tick.ask - tick.bid, digits) if tick else 0.0, "candles": candles})',
+        '    with MT5_LOCK:',
+        '        ok, msg = ensure_mt5()',
+        '        if not ok: return jsonify({"ok": False, "error": msg}), 500',
+        '        sym, tick = mt5.symbol_info(SYMBOL), mt5.symbol_info_tick(SYMBOL)',
+        '        rates = mt5.copy_rates_from_pos(SYMBOL, tf_const, 0, count)',
+        '        if sym is None or rates is None or len(rates) == 0: return jsonify({"ok": False, "error": f"Khong lay duoc nen {SYMBOL}: {mt5.last_error()}"}), 500',
+        '        digits, offset, candles, last_t = sym.digits, detect_broker_offset(tick), [], -1',
+        '        for r in rates:',
+        '            utc_t = int(r["time"]) - offset',
+        '            if utc_t <= last_t: continue',
+        '            last_t = utc_t',
+        '            candles.append({"time": utc_t, "open": round(float(r["open"]), digits), "high": round(float(r["high"]), digits), "low": round(float(r["low"]), digits), "close": round(float(r["close"]), digits), "volume": int(r["tick_volume"])})',
+        '        return jsonify({"ok": True, "symbol": SYMBOL, "tf": tf_name, "digits": digits, "broker_offset_sec": offset, "bid": round(float(tick.bid), digits) if tick else 0.0, "ask": round(float(tick.ask), digits) if tick else 0.0, "spread": round(float(tick.ask - tick.bid), digits) if tick else 0.0, "candles": candles})',
         '',
         '@app.route("/positions", methods=["GET"])',
         'def get_positions():',
         '    err = check_auth()',
         '    if err: return err',
-        '    ok, msg = ensure_mt5()',
-        '    if not ok: return jsonify({"ok": False, "error": msg}), 500',
-        '    sym, tick = mt5.symbol_info(SYMBOL), mt5.symbol_info_tick(SYMBOL)',
-        '    digits, offset = (sym.digits if sym else 2), detect_broker_offset(tick)',
-        '    raw = mt5.positions_get(symbol=SYMBOL) or []',
-        '    positions = [{"ticket": int(p.ticket), "symbol": p.symbol, "side": "BUY" if p.type == mt5.POSITION_TYPE_BUY else "SELL", "volume": round(float(p.volume), 2), "price_open": round(float(p.price_open), digits), "price_current": round(float(p.price_current), digits), "sl": round(float(p.sl), digits) if p.sl else 0.0, "tp": round(float(p.tp), digits) if p.tp else 0.0, "profit": round(float(p.profit), 2), "swap": round(float(p.swap), 2), "time": int(p.time) - offset, "magic": int(p.magic), "comment": p.comment or ""} for p in raw]',
-        '    return jsonify({"ok": True, "symbol": SYMBOL, "digits": digits, "positions": positions})',
+        '    with MT5_LOCK:',
+        '        ok, msg = ensure_mt5()',
+        '        if not ok: return jsonify({"ok": False, "error": msg}), 500',
+        '        sym, tick = mt5.symbol_info(SYMBOL), mt5.symbol_info_tick(SYMBOL)',
+        '        digits, offset = (sym.digits if sym else 2), detect_broker_offset(tick)',
+        '        raw = mt5.positions_get(symbol=SYMBOL) or []',
+        '        positions = [{"ticket": int(p.ticket), "symbol": p.symbol, "side": "BUY" if p.type == mt5.POSITION_TYPE_BUY else "SELL", "volume": round(float(p.volume), 2), "price_open": round(float(p.price_open), digits), "price_current": round(float(p.price_current), digits), "sl": round(float(p.sl), digits) if p.sl else 0.0, "tp": round(float(p.tp), digits) if p.tp else 0.0, "profit": round(float(p.profit), 2), "swap": round(float(p.swap), 2), "time": int(p.time) - offset, "magic": int(p.magic), "comment": p.comment or ""} for p in raw]',
+        '        return jsonify({"ok": True, "symbol": SYMBOL, "digits": digits, "positions": positions})',
         '',
         '@app.route("/order", methods=["POST"])',
         'def place_order():',
         '    err = check_auth()',
         '    if err: return err',
-        '    ok, msg = ensure_mt5()',
-        '    if not ok: return jsonify({"ok": False, "error": msg}), 500',
-        '    d = request.get_json(force=True)',
-        '    side = str(d.get("side", "")).upper()',
-        '    lot = float(d.get("lot", 0))',
-        '    sl_dist, sl_in = float(d.get("sl_distance", 0) or 0), float(d.get("sl_price", 0) or 0)',
-        '    tp_r, tp_in = float(d.get("tp_r", 0) or 0), float(d.get("tp_price", 0) or 0)',
-        '    deviation = int(d.get("deviation", DEFAULT_DEVIATION))',
-        '    comment = str(d.get("comment", "WebNAS100"))[:31]',
+        '    d, pe = parse_json_body()',
+        '    if pe: return pe',
+        '    cid, side = str(d.get("client_order_id", "")).strip(), str(d.get("side", "")).upper()',
         '    if side not in ("BUY", "SELL"): return jsonify({"ok": False, "error": "Chieu lenh phai la BUY hoac SELL"}), 400',
-        '    sym, tick = mt5.symbol_info(SYMBOL), mt5.symbol_info_tick(SYMBOL)',
-        '    if not sym or not tick: return jsonify({"ok": False, "error": "Khong lay duoc thong so NAS100"}), 500',
-        '    step = sym.volume_step',
-        '    lot = round(int((lot + 1e-12) / step) * step, 2)',
-        '    if lot < sym.volume_min or lot > sym.volume_max: return jsonify({"ok": False, "error": f"Lot {lot} ngoai gioi han"}), 400',
-        '    digits, min_stop = sym.digits, sym.trade_stops_level * sym.point',
-        '    if side == "BUY":',
-        '        order_type, price = mt5.ORDER_TYPE_BUY, tick.ask',
-        '        sl = round(sl_in, digits) if sl_in > 0 else round(price - sl_dist, digits)',
-        '        if sl >= price - min_stop: return jsonify({"ok": False, "error": f"SL ({sl}) phai thap hon ASK ({price})"}), 400',
-        '        eff_sl = price - sl',
-        '        tp = round(tp_in, digits) if tp_in > 0 else (round(price + eff_sl * tp_r, digits) if tp_r > 0 else 0.0)',
-        '        if tp > 0 and tp <= price + min_stop: return jsonify({"ok": False, "error": f"TP ({tp}) phai cao hon ASK ({price})"}), 400',
-        '    else:',
-        '        order_type, price = mt5.ORDER_TYPE_SELL, tick.bid',
-        '        sl = round(sl_in, digits) if sl_in > 0 else round(price + sl_dist, digits)',
-        '        if sl <= price + min_stop: return jsonify({"ok": False, "error": f"SL ({sl}) phai cao hon BID ({price})"}), 400',
-        '        eff_sl = sl - price',
-        '        tp = round(tp_in, digits) if tp_in > 0 else (round(price - eff_sl * tp_r, digits) if tp_r > 0 else 0.0)',
-        '        if tp > 0 and tp >= price - min_stop: return jsonify({"ok": False, "error": f"TP ({tp}) phai thap hon BID ({price})"}), 400',
-        '    req = {"action": mt5.TRADE_ACTION_DEAL, "symbol": SYMBOL, "volume": lot, "type": order_type, "price": price, "sl": sl, "tp": tp, "deviation": deviation, "magic": MAGIC_NUMBER, "comment": comment, "type_time": mt5.ORDER_TIME_GTC, "type_filling": get_filling_mode(sym)}',
-        '    res = mt5.order_send(req)',
-        '    if res is None: return jsonify({"ok": False, "error": f"order_send loi: {mt5.last_error()}"}), 500',
-        '    if res.retcode != mt5.TRADE_RETCODE_DONE: return jsonify({"ok": False, "retcode": res.retcode, "error": f"MT5 tu choi: {res.comment} ({res.retcode})"}), 400',
-        '    return jsonify({"ok": True, "ticket": res.order, "side": side, "lot": res.volume, "price": res.price, "sl": sl, "tp": tp, "retcode": res.retcode})',
+        '    with MT5_LOCK:',
+        '        hit = get_cached(cid)',
+        '        if hit: dup = dict(hit[0]); dup["duplicate_guarded"] = True; return jsonify(dup), hit[1]',
+        '        ok, msg = ensure_mt5()',
+        '        if not ok: return jsonify({"ok": False, "error": msg}), 500',
+        '        term = mt5.terminal_info()',
+        '        if term and not getattr(term, "connected", True): return jsonify({"ok": False, "error": "MT5 dang mat ket noi may chu san!"}), 503',
+        '        if term and not getattr(term, "trade_allowed", True): return jsonify({"ok": False, "error": "Hay bat nut Algo Trading (mau xanh) tren MT5!"}), 400',
+        '        sym, tick = mt5.symbol_info(SYMBOL), mt5.symbol_info_tick(SYMBOL)',
+        '        if not sym or not tick: return jsonify({"ok": False, "error": "Khong lay duoc thong so NAS100"}), 500',
+        '        lot = floor_volume(float(d.get("lot", 0)), sym.volume_step)',
+        '        if lot < sym.volume_min or lot > sym.volume_max: return jsonify({"ok": False, "error": f"Lot {lot} ngoai gioi han"}), 400',
+        '        sl_dist, sl_in, tp_r, tp_in = float(d.get("sl_distance", 0) or 0), float(d.get("sl_price", 0) or 0), float(d.get("tp_r", 0) or 0), float(d.get("tp_price", 0) or 0)',
+        '        digits, min_stop = sym.digits, sym.trade_stops_level * sym.point',
+        '        if side == "BUY":',
+        '            order_type, price = mt5.ORDER_TYPE_BUY, float(tick.ask)',
+        '            sl = round(sl_in, digits) if sl_in > 0 else round(price - sl_dist, digits)',
+        '            if sl >= price - min_stop: return jsonify({"ok": False, "error": f"SL ({sl}) phai thap hon ASK ({price})"}), 400',
+        '            eff_sl = price - sl',
+        '            tp = round(tp_in, digits) if tp_in > 0 else (round(price + eff_sl * tp_r, digits) if tp_r > 0 else 0.0)',
+        '            if tp > 0 and tp <= price + min_stop: return jsonify({"ok": False, "error": f"TP ({tp}) phai cao hon ASK ({price})"}), 400',
+        '        else:',
+        '            order_type, price = mt5.ORDER_TYPE_SELL, float(tick.bid)',
+        '            sl = round(sl_in, digits) if sl_in > 0 else round(price + sl_dist, digits)',
+        '            if sl <= price + min_stop: return jsonify({"ok": False, "error": f"SL ({sl}) phai cao hon BID ({price})"}), 400',
+        '            eff_sl = sl - price',
+        '            tp = round(tp_in, digits) if tp_in > 0 else (round(price - eff_sl * tp_r, digits) if tp_r > 0 else 0.0)',
+        '            if tp > 0 and tp >= price - min_stop: return jsonify({"ok": False, "error": f"TP ({tp}) phai thap hon BID ({price})"}), 400',
+        '        req = {"action": mt5.TRADE_ACTION_DEAL, "symbol": SYMBOL, "volume": lot, "type": order_type, "price": price, "sl": sl, "tp": tp, "deviation": max(1, min(500, int(d.get("deviation", DEFAULT_DEVIATION)))), "magic": MAGIC_NUMBER, "comment": str(d.get("comment", "WebNAS100"))[:31], "type_time": mt5.ORDER_TIME_GTC, "type_filling": get_filling_mode(sym)}',
+        '        res = mt5.order_send(req)',
+        '        if res is None: return jsonify({"ok": False, "error": f"order_send loi: {mt5.last_error()}"}), 500',
+        '        if res.retcode != mt5.TRADE_RETCODE_DONE: return jsonify({"ok": False, "retcode": res.retcode, "error": f"MT5 tu choi: {res.comment} ({res.retcode})"}), 400',
+        '        out = {"ok": True, "ticket": res.order, "side": side, "lot": res.volume, "price": res.price, "sl": sl, "tp": tp, "retcode": res.retcode}',
+        '        save_cached(cid, out, 200)',
+        '        return jsonify(out), 200',
         '',
         '@app.route("/modify", methods=["POST"])',
         'def modify_position():',
         '    err = check_auth()',
         '    if err: return err',
-        '    ok, msg = ensure_mt5()',
-        '    if not ok: return jsonify({"ok": False, "error": msg}), 500',
-        '    d = request.get_json(force=True)',
-        '    ticket = int(d.get("ticket", 0) or 0)',
-        '    pos_list = mt5.positions_get(ticket=ticket)',
-        '    if not pos_list: return jsonify({"ok": False, "error": f"Khong tim thay lenh #{ticket}"}), 404',
-        '    pos = pos_list[0]',
-        '    sym, tick = mt5.symbol_info(pos.symbol), mt5.symbol_info_tick(pos.symbol)',
-        '    digits, min_stop = sym.digits, max(sym.trade_stops_level * sym.point, sym.point)',
-        '    if str(d.get("action_mode", "")).lower() == "be":',
-        '        be_off = float(d.get("be_offset", 0) or 0)',
-        '        if pos.type == mt5.POSITION_TYPE_BUY:',
-        '            new_sl = round(pos.price_open + be_off, digits)',
-        '            if tick.bid <= new_sl + min_stop: return jsonify({"ok": False, "error": "Lenh BUY chua du lai de doi SL ve BE"}), 400',
+        '    d, pe = parse_json_body()',
+        '    if pe: return pe',
+        '    cid, ticket = str(d.get("client_req_id", "")).strip(), int(d.get("ticket", 0) or 0)',
+        '    with MT5_LOCK:',
+        '        hit = get_cached(cid)',
+        '        if hit: return jsonify(hit[0]), hit[1]',
+        '        ok, msg = ensure_mt5()',
+        '        if not ok: return jsonify({"ok": False, "error": msg}), 500',
+        '        pos_list = mt5.positions_get(ticket=ticket)',
+        '        if not pos_list: return jsonify({"ok": False, "error": f"Khong tim thay lenh #{ticket}"}), 404',
+        '        pos = pos_list[0]',
+        '        sym, tick = mt5.symbol_info(pos.symbol), mt5.symbol_info_tick(pos.symbol)',
+        '        digits, min_stop = sym.digits, max(sym.trade_stops_level * sym.point, sym.point)',
+        '        if str(d.get("action_mode", "")).lower() == "be":',
+        '            be_off = float(d.get("be_offset", 0) or 0)',
+        '            if pos.type == mt5.POSITION_TYPE_BUY:',
+        '                new_sl = round(pos.price_open + be_off, digits)',
+        '                if tick.bid <= new_sl + min_stop: return jsonify({"ok": False, "error": "Lenh BUY chua du lai de doi SL ve BE"}), 400',
+        '            else:',
+        '                new_sl = round(pos.price_open - be_off, digits)',
+        '                if tick.ask >= new_sl - min_stop: return jsonify({"ok": False, "error": "Lenh SELL chua du lai de doi SL ve BE"}), 400',
+        '            new_tp = round(float(pos.tp), digits) if pos.tp else 0.0',
         '        else:',
-        '            new_sl = round(pos.price_open - be_off, digits)',
-        '            if tick.ask >= new_sl - min_stop: return jsonify({"ok": False, "error": "Lenh SELL chua du lai de doi SL ve BE"}), 400',
-        '        new_tp = round(float(pos.tp), digits) if pos.tp else 0.0',
-        '    else:',
-        '        new_sl = round(float(d.get("sl", pos.sl)), digits)',
-        '        new_tp = round(float(d.get("tp", pos.tp)), digits)',
-        '    res = mt5.order_send({"action": mt5.TRADE_ACTION_SLTP, "symbol": pos.symbol, "position": pos.ticket, "sl": new_sl, "tp": new_tp, "magic": pos.magic})',
-        '    if res is None or res.retcode != mt5.TRADE_RETCODE_DONE:',
-        '        return jsonify({"ok": False, "error": f"MT5 tu choi sua SL/TP: {res.comment if res else mt5.last_error()}"}), 400',
-        '    return jsonify({"ok": True, "ticket": pos.ticket, "sl": new_sl, "tp": new_tp})',
+        '            new_sl, new_tp = round(float(d.get("sl", pos.sl)), digits), round(float(d.get("tp", pos.tp)), digits)',
+        '        res = mt5.order_send({"action": mt5.TRADE_ACTION_SLTP, "symbol": pos.symbol, "position": pos.ticket, "sl": new_sl, "tp": new_tp, "magic": pos.magic})',
+        '        if res is None or res.retcode != mt5.TRADE_RETCODE_DONE: return jsonify({"ok": False, "error": f"MT5 tu choi sua SL/TP: {res.comment if res else mt5.last_error()}"}), 400',
+        '        out = {"ok": True, "ticket": pos.ticket, "sl": new_sl, "tp": new_tp}',
+        '        save_cached(cid, out, 200)',
+        '        return jsonify(out), 200',
         '',
         '@app.route("/close", methods=["POST"])',
         'def close_position():',
         '    err = check_auth()',
         '    if err: return err',
-        '    ok, msg = ensure_mt5()',
-        '    if not ok: return jsonify({"ok": False, "error": msg}), 500',
-        '    d = request.get_json(force=True)',
-        '    ticket = int(d.get("ticket", 0) or 0)',
-        '    pos_list = mt5.positions_get(ticket=ticket)',
-        '    if not pos_list: return jsonify({"ok": False, "error": f"Khong tim thay lenh #{ticket}"}), 404',
-        '    pos = pos_list[0]',
-        '    sym, tick = mt5.symbol_info(pos.symbol), mt5.symbol_info_tick(pos.symbol)',
-        '    order_type = mt5.ORDER_TYPE_SELL if pos.type == mt5.POSITION_TYPE_BUY else mt5.ORDER_TYPE_BUY',
-        '    price = tick.bid if pos.type == mt5.POSITION_TYPE_BUY else tick.ask',
-        '    res = mt5.order_send({"action": mt5.TRADE_ACTION_DEAL, "symbol": pos.symbol, "position": pos.ticket, "volume": pos.volume, "type": order_type, "price": price, "deviation": int(d.get("deviation", DEFAULT_DEVIATION)), "magic": pos.magic, "comment": "WebClose", "type_time": mt5.ORDER_TIME_GTC, "type_filling": get_filling_mode(sym)})',
-        '    if res is None or res.retcode != mt5.TRADE_RETCODE_DONE:',
-        '        return jsonify({"ok": False, "error": f"MT5 tu choi dong lenh: {res.comment if res else mt5.last_error()}"}), 400',
-        '    return jsonify({"ok": True, "ticket": pos.ticket, "price": res.price, "profit": round(float(pos.profit), 2)})',
+        '    d, pe = parse_json_body()',
+        '    if pe: return pe',
+        '    cid, ticket = str(d.get("client_req_id", "")).strip(), int(d.get("ticket", 0) or 0)',
+        '    with MT5_LOCK:',
+        '        hit = get_cached(cid)',
+        '        if hit: return jsonify(hit[0]), hit[1]',
+        '        ok, msg = ensure_mt5()',
+        '        if not ok: return jsonify({"ok": False, "error": msg}), 500',
+        '        pos_list = mt5.positions_get(ticket=ticket)',
+        '        if not pos_list: return jsonify({"ok": False, "error": f"Khong tim thay lenh #{ticket}"}), 404',
+        '        pos = pos_list[0]',
+        '        sym, tick = mt5.symbol_info(pos.symbol), mt5.symbol_info_tick(pos.symbol)',
+        '        close_vol = floor_volume(pos.volume, sym.volume_step)',
+        '        order_type = mt5.ORDER_TYPE_SELL if pos.type == mt5.POSITION_TYPE_BUY else mt5.ORDER_TYPE_BUY',
+        '        price = float(tick.bid) if pos.type == mt5.POSITION_TYPE_BUY else float(tick.ask)',
+        '        res = mt5.order_send({"action": mt5.TRADE_ACTION_DEAL, "symbol": pos.symbol, "position": pos.ticket, "volume": close_vol, "type": order_type, "price": price, "deviation": max(1, min(500, int(d.get("deviation", DEFAULT_DEVIATION)))), "magic": pos.magic, "comment": "WebClose", "type_time": mt5.ORDER_TIME_GTC, "type_filling": get_filling_mode(sym)})',
+        '        if res is None or res.retcode != mt5.TRADE_RETCODE_DONE: return jsonify({"ok": False, "error": f"MT5 tu choi dong lenh: {res.comment if res else mt5.last_error()}"}), 400',
+        '        out = {"ok": True, "ticket": pos.ticket, "price": res.price, "profit": round(float(pos.profit), 2)}',
+        '        save_cached(cid, out, 200)',
+        '        return jsonify(out), 200',
         '',
         'if __name__ == "__main__":',
         '    print(f"=== MT5 Bridge v{BRIDGE_VERSION} chay tai http://127.0.0.1:8765 | Symbol: {SYMBOL} | PIN: {API_TOKEN} ===")',
@@ -2291,7 +2627,13 @@
       a.download = 'mt5_bridge.py';
       a.click();
       URL.revokeObjectURL(url);
-      showToast('Đã tải file mt5_bridge.py v2.0 khớp sẵn mã PIN của bạn!');
+      showToast('Đã tải file mt5_bridge.py v2.1 khớp sẵn mã PIN của bạn!');
+    }
+
+    function getDefaultFeedbackMessage() {
+      return appData.bridge.safeConfirm
+        ? 'Chế độ an toàn đang bật: bấm 2 lần trong 4 giây để gửi lệnh sang MT5.'
+        : 'Chế độ 1 chạm đang bật: bấm BUY/SELL là gửi lệnh ngay lập tức!';
     }
 
     function updateMt5ConnectionUI() {
@@ -2301,8 +2643,9 @@
       const liveDot = document.getElementById('mt5-live-dot');
       const toggleBtn = document.getElementById('btn-mt5-toggle');
       const metaEl = document.getElementById('mt5-account-meta');
+      const staleTab1 = document.getElementById('mt5-stale-banner');
+      const staleTab5 = document.getElementById('chart-stale-banner');
 
-      // Tab 5 status badges
       const cDot = document.getElementById('chart-status-dot');
       const cSrc = document.getElementById('chart-source-badge');
       const cBtn = document.getElementById('btn-chart-connect');
@@ -2312,10 +2655,43 @@
       const v1Warn = document.getElementById('chart-v1-warning');
 
       if (mt5Connected) {
-        hPill.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold border transition-all cursor-pointer shadow-sm bg-[#E8FAF9] text-[#0F5257] border-[#A7E6E2]';
-        hDot.className = 'w-2 h-2 rounded-full bg-[#10B981] animate-pulse';
-        hText.textContent = `MT5 Live • ${mt5Live.bid ? mt5Live.bid.toFixed(mt5Live.digits) : 'NAS100'}`;
-        liveDot.className = 'w-2.5 h-2.5 rounded-full bg-[#10B981] animate-pulse shrink-0';
+        const fresh = getMt5FreshnessState();
+        if (fresh.isHardStale) {
+          hPill.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold border transition-all cursor-pointer shadow-sm bg-[#FEF3C7] text-[#B45309] border-[#FDE68A]';
+          hDot.className = 'w-2 h-2 rounded-full bg-[#D97706]';
+          hText.textContent = !mt5Live.terminalConnected ? 'MT5: Mất kết nối sàn' : `MT5: Giá cũ (${fresh.fetchAgeSec}s)`;
+          liveDot.className = 'w-2.5 h-2.5 rounded-full bg-[#D97706] shrink-0';
+          cDot.className = 'w-2.5 h-2.5 rounded-full bg-[#D97706]';
+          cSrc.textContent = !mt5Live.terminalConnected ? 'MT5 Mất kết nối sàn' : `Giá cũ (${fresh.fetchAgeSec}s)`;
+          cSrc.className = 'px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#B45309] text-[10px] font-extrabold';
+        } else if (fresh.isSoftStale) {
+          hPill.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold border transition-all cursor-pointer shadow-sm bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]';
+          hDot.className = 'w-2 h-2 rounded-full bg-[#F59E0B]';
+          hText.textContent = `MT5 Live • ${mt5Live.bid ? mt5Live.bid.toFixed(mt5Live.digits) : 'NAS100'} (${fresh.tickAgeSec}s)`;
+          liveDot.className = 'w-2.5 h-2.5 rounded-full bg-[#F59E0B] shrink-0';
+          cDot.className = 'w-2.5 h-2.5 rounded-full bg-[#F59E0B]';
+          cSrc.textContent = `MT5 v${mt5BridgeVersion} • Giá đứng yên ${fresh.tickAgeSec}s`;
+          cSrc.className = 'px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#B45309] text-[10px] font-extrabold';
+        } else {
+          hPill.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold border transition-all cursor-pointer shadow-sm bg-[#E8FAF9] text-[#0F5257] border-[#A7E6E2]';
+          hDot.className = 'w-2 h-2 rounded-full bg-[#10B981] animate-pulse';
+          hText.textContent = `MT5 Live • ${mt5Live.bid ? mt5Live.bid.toFixed(mt5Live.digits) : 'NAS100'}`;
+          liveDot.className = 'w-2.5 h-2.5 rounded-full bg-[#10B981] animate-pulse shrink-0';
+          cDot.className = 'w-2.5 h-2.5 rounded-full bg-[#10B981] animate-pulse';
+          cSrc.textContent = `MT5 Live v${mt5BridgeVersion} • #${mt5Live.login || ''}`;
+          cSrc.className = 'px-2.5 py-0.5 rounded-full bg-[#CFF1EF] text-[#0F5257] text-[10px] font-extrabold';
+        }
+
+        [staleTab1, staleTab5].forEach((el) => {
+          if (!el) return;
+          if (fresh.message) {
+            el.textContent = fresh.message;
+            el.classList.remove('hidden');
+          } else {
+            el.classList.add('hidden');
+          }
+        });
+
         toggleBtn.textContent = 'Ngắt MT5';
         toggleBtn.className = 'px-3 py-1.5 rounded-full bg-[#FFE4E6] hover:bg-[#FECDD3] text-[#BE123C] text-[11px] font-extrabold transition-all cursor-pointer';
         metaEl.textContent = `Live v${mt5BridgeVersion}: #${mt5Live.login || 'MT5'} • ${mt5Live.server || 'The5ers'} • Free Margin ${formatUSD(mt5Live.freeMargin)}`;
@@ -2324,9 +2700,6 @@
         document.getElementById('mt5-ask').textContent = mt5Live.ask ? mt5Live.ask.toFixed(mt5Live.digits) : '—';
         document.getElementById('mt5-spread').textContent = `${Number(mt5Live.spread || 0).toFixed(mt5Live.digits)} giá`;
 
-        cDot.className = 'w-2.5 h-2.5 rounded-full bg-[#10B981] animate-pulse';
-        cSrc.textContent = `MT5 Live v${mt5BridgeVersion} • #${mt5Live.login || ''}`;
-        cSrc.className = 'px-2.5 py-0.5 rounded-full bg-[#CFF1EF] text-[#0F5257] text-[10px] font-extrabold';
         cBtn.textContent = 'Ngắt MT5';
         cBtn.className = 'px-3.5 py-1.5 rounded-full bg-[#FFE4E6] hover:bg-[#FECDD3] text-[#BE123C] text-[11px] font-extrabold transition-all cursor-pointer';
         cBid.textContent = mt5Live.bid ? mt5Live.bid.toFixed(mt5Live.digits) : '—';
@@ -2336,6 +2709,9 @@
         const isV2 = mt5BridgeVersion && mt5BridgeVersion !== '1.0';
         v1Warn.classList.toggle('hidden', isV2);
       } else {
+        if (staleTab1) staleTab1.classList.add('hidden');
+        if (staleTab5) staleTab5.classList.add('hidden');
+
         hPill.className = 'flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-extrabold border transition-all cursor-pointer shadow-sm bg-[#FFFFFF] text-[#6E5B7E] border-[#F6D8F8] hover:bg-[#FDF4FE]';
         hDot.className = 'w-2 h-2 rounded-full bg-[#CBD5E1]';
         hText.textContent = 'MT5: Chưa kết nối';
@@ -2354,7 +2730,7 @@
 
         if (chartDemoMode && chartRawCandles.length) {
           const last = chartRawCandles[chartRawCandles.length - 1];
-          const sp = Number(appData.calc.spreadValue) || 2;
+          const sp = Math.max(0, Number(appData.calc.spreadValue) || 2);
           cDot.className = 'w-2.5 h-2.5 rounded-full bg-[#BE79DF] animate-pulse';
           cSrc.textContent = 'DEMO (Nến mẫu thử nghiệm)';
           cSrc.className = 'px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#B45309] text-[10px] font-extrabold';
@@ -2378,7 +2754,7 @@
       const buyBtn = document.getElementById('btn-mt5-buy');
       const guardEl = document.getElementById('mt5-guardrail-banner');
 
-      const personalCapUSD = cap.init * ((Number(appData.capital.personalDailyPct) || 2) / 100);
+      const personalCapUSD = roundMoney(cap.init * (Math.max(0.1, Number(appData.capital.personalDailyPct) || 2) / 100));
       const maxConsec = Math.max(1, Number(appData.capital.maxConsecLosses) || 3);
       const hitPersonalCap = personalCapUSD > 0 && cap.todayLoss >= personalCapUSD;
       const hitConsec = cap.consecLosses >= maxConsec;
@@ -2395,9 +2771,10 @@
         guardEl.classList.add('hidden');
       }
 
+      const fresh = getMt5FreshnessState();
       const now = Date.now();
       const inCooldown = now < mt5CooldownUntil;
-      const disabled = !mt5Connected || mt5Busy || inCooldown || calcRes.finalLot <= 0 || calcRes.effSL <= 0;
+      const disabled = !mt5Connected || fresh.isHardStale || mt5Busy || inCooldown || calcRes.finalLot <= 0 || calcRes.rawSL <= 0 || calcRes.effSL <= 0;
       sellBtn.disabled = disabled;
       buyBtn.disabled = disabled;
 
@@ -2419,17 +2796,18 @@
     }
 
     async function fetchMt5Status(isManualConnect) {
+      if (mt5StatusInFlight && !isManualConnect) return false;
+      const sessionAtStart = mt5SessionSeq;
+      mt5StatusInFlight = true;
       const b = appData.bridge;
-      const baseUrl = String(b.url || 'http://127.0.0.1:8765').replace(/\/+$/, '');
       try {
-        const res = await fetch(`${baseUrl}/status`, {
+        const data = await fetchBridgeJson('/status', {
           method: 'GET',
           headers: { 'X-Bridge-Token': String(b.token || '') },
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          throw new Error(data.error || `HTTP ${res.status}`);
-        }
+        }, 3500);
+
+        // Nếu người dùng vừa bấm Ngắt MT5 trong lúc request đang bay, bỏ qua kết quả cũ
+        if (sessionAtStart !== mt5SessionSeq) return false;
 
         const wasConnected = mt5Connected;
         mt5Connected = true;
@@ -2439,7 +2817,7 @@
         mt5Live = {
           bid: Number(data.bid) || 0,
           ask: Number(data.ask) || 0,
-          spread: Number(data.spread) || 0,
+          spread: Math.max(0, Number(data.spread) || 0),
           balance: Number(data.balance) || 0,
           equity: Number(data.equity) || 0,
           profit: Number(data.profit) || 0,
@@ -2448,13 +2826,19 @@
           login: data.login || '',
           digits: Number.isFinite(Number(data.digits)) ? Number(data.digits) : 2,
           brokerOffsetSec: Number.isFinite(Number(data.broker_offset_sec)) ? Number(data.broker_offset_sec) : 7200,
+          lastFetchedAt: Date.now(),
+          tickAgeSec: Number.isFinite(Number(data.tick_age_sec)) ? Number(data.tick_age_sec) : 0,
+          terminalConnected: data.terminal_connected !== undefined ? Boolean(data.terminal_connected) : true,
+          tradeAllowed: data.trade_allowed !== undefined ? Boolean(data.trade_allowed) : true,
         };
 
         let changed = false;
         if (b.autoSyncBalance && mt5Live.balance > 0 && Math.abs(appData.capital.currentBalance - mt5Live.balance) >= 0.01) {
-          appData.capital.currentBalance = mt5Live.balance;
-          document.getElementById('calc-balance').value = mt5Live.balance;
-          document.getElementById('cap-current').value = mt5Live.balance;
+          appData.capital.currentBalance = roundMoney(mt5Live.balance);
+          if (appData.calc.riskBase === 'current') {
+            document.getElementById('calc-balance').value = appData.capital.currentBalance;
+          }
+          document.getElementById('cap-current').value = appData.capital.currentBalance;
           changed = true;
         }
         if (b.autoSyncSpread && mt5Live.spread >= 0 && Math.abs(appData.calc.spreadValue - mt5Live.spread) >= 0.01) {
@@ -2485,47 +2869,69 @@
         }
         return true;
       } catch (err) {
+        if (sessionAtStart !== mt5SessionSeq) return false;
         if (isManualConnect) {
-          stopMt5Polling();
+          stopMt5Polling(true);
           showToast(`Lỗi kết nối MT5 Bridge: ${err.message}`);
-          document.getElementById('mt5-exec-feedback').textContent =
-            `Không gọi được ${baseUrl}: Hãy mở MT5 + chạy "Bat_MT5_Bridge.bat" trên PC và kiểm tra đúng mã PIN.`;
-          document.getElementById('chart-exec-feedback').textContent =
-            `Chưa gọi được ${baseUrl}: Hãy bật "Bat_MT5_Bridge.bat" trên PC rồi bấm Kết nối MT5.`;
+          document.getElementById('mt5-exec-feedback').textContent = `Lỗi kết nối: ${err.message}`;
+          document.getElementById('chart-exec-feedback').textContent = `Lỗi kết nối: ${err.message}`;
         } else if (mt5Connected) {
+          // Không tắt mt5PollTimer ngay để có thể tự reconnect, nhưng đánh dấu mất tín hiệu & khóa bắn lệnh
           mt5Connected = false;
           stopChartLiveLoops();
           updateMt5ConnectionUI();
           calculateLot();
+          document.getElementById('mt5-exec-feedback').textContent = `Mất kết nối tạm thời với MT5 Bridge (${err.message}). Đang thử nối lại...`;
         }
         return false;
+      } finally {
+        mt5StatusInFlight = false;
       }
     }
 
     function startMt5Polling() {
-      if (mt5PollTimer) clearInterval(mt5PollTimer);
+      if (mt5ConnectInFlight) return;
+      mt5ConnectInFlight = true;
+      const sessionId = ++mt5SessionSeq;
+      if (mt5PollTimer) { clearInterval(mt5PollTimer); mt5PollTimer = null; }
+      if (mt5StaleTimer) { clearInterval(mt5StaleTimer); mt5StaleTimer = null; }
+
       fetchMt5Status(true).then((ok) => {
-        if (ok) {
+        if (ok && sessionId === mt5SessionSeq) {
+          if (mt5PollTimer) clearInterval(mt5PollTimer);
           mt5PollTimer = setInterval(() => {
             fetchMt5Status(false);
           }, 1000);
+          mt5StaleTimer = setInterval(() => {
+            if (mt5Connected) {
+              updateMt5ConnectionUI();
+              calculateLot();
+            }
+          }, 1000);
         }
+      }).finally(() => {
+        mt5ConnectInFlight = false;
       });
     }
 
-    function stopMt5Polling() {
-      if (mt5PollTimer) {
-        clearInterval(mt5PollTimer);
-        mt5PollTimer = null;
-      }
+    function stopMt5Polling(keepErrorFeedback) {
+      mt5SessionSeq++;
+      mt5ConnectInFlight = false;
+      if (mt5PollTimer) { clearInterval(mt5PollTimer); mt5PollTimer = null; }
+      if (mt5StaleTimer) { clearInterval(mt5StaleTimer); mt5StaleTimer = null; }
       stopChartLiveLoops();
       mt5Connected = false;
       mt5PendingSide = null;
       if (mt5PendingTimer) clearTimeout(mt5PendingTimer);
       chartPositions = [];
+      posBusyTickets.clear();
       renderPositionsUI();
       updateMt5ConnectionUI();
       calculateLot();
+      if (!keepErrorFeedback) {
+        document.getElementById('mt5-exec-feedback').textContent = getDefaultFeedbackMessage();
+        document.getElementById('chart-exec-feedback').textContent = 'Kết nối MT5 Live để bắn lệnh theo đúng mức giá SL/TP bạn kéo trên nến.';
+      }
     }
 
     async function executeMt5Order(side, source) {
@@ -2535,17 +2941,19 @@
         showToast('Hãy bấm "Kết nối MT5" trước khi vào lệnh!');
         return;
       }
-      if (mt5Busy || Date.now() < mt5CooldownUntil) return;
-
-      const calcRes = calculateLot();
-      const cap = computeCapitalState();
-      if (calcRes.finalLot <= 0 || calcRes.effSL <= 0) {
-        showToast('Số Lot hoặc SL chưa hợp lệ để gửi lệnh');
+      const fresh = getMt5FreshnessState();
+      if (fresh.isHardStale) {
+        showToast(fresh.message || 'Dữ liệu giá đang cũ hoặc MT5 mất kết nối sàn — không thể vào lệnh!');
         return;
       }
+      if (mt5Busy || Date.now() < mt5CooldownUntil) return;
 
-      // Kiểm tra giá SL/TP chính xác nếu bắn từ Tab 5 Chart
+      const cap = computeCapitalState();
+      let calcRes = calculateLot();
+
+      // Trên Tab 5: tính tươi Lot ngay theo khoảng cách thực |entryNow - chartPlan.slPrice| chống lệch Risk khi giá trôi!
       let payload = {
+        client_order_id: makeClientReqId('ord'),
         side,
         lot: calcRes.finalLot,
         sl_distance: calcRes.effSL,
@@ -2561,6 +2969,12 @@
           showToast(`Giá SL (${chartPlan.slPrice}) đang ngược chiều ${side}! Hãy bấm "+ Khung ${side}" hoặc kéo lại SL.`);
           return;
         }
+        const liveSlDist = Math.abs(entryNow - chartPlan.slPrice);
+        calcRes = computeLotCore(liveSlDist, liveSlDist, cap);
+        syncCalcFromChartSlDistance(liveSlDist, entryNow, chartPlan.slPrice);
+
+        payload.lot = calcRes.finalLot;
+        payload.sl_distance = Number(liveSlDist.toFixed(mt5Live.digits));
         payload.sl_price = Number(chartPlan.slPrice.toFixed(mt5Live.digits));
         if (chartPlan.tpPrice > 0) {
           const tpOk = side === 'BUY' ? chartPlan.tpPrice > entryNow : chartPlan.tpPrice < entryNow;
@@ -2570,9 +2984,14 @@
         }
       }
 
-      const personalCapUSD = cap.init * ((Number(appData.capital.personalDailyPct) || 2) / 100);
+      if (calcRes.finalLot <= 0 || calcRes.rawSL <= 0 || calcRes.effSL <= 0) {
+        showToast('Số Lot hoặc SL chưa hợp lệ (> 0) để gửi lệnh');
+        return;
+      }
+
+      const personalCapUSD = roundMoney(cap.init * (Math.max(0.1, Number(appData.capital.personalDailyPct) || 2) / 100));
       const maxConsec = Math.max(1, Number(appData.capital.maxConsecLosses) || 3);
-      const needsExtraConfirm = appData.bridge.safeConfirm || cap.todayLoss >= personalCapUSD || cap.consecLosses >= maxConsec;
+      const needsExtraConfirm = appData.bridge.safeConfirm || cap.todayLoss >= personalCapUSD || cap.consecLosses >= maxConsec || fresh.isSoftStale;
 
       if (needsExtraConfirm && mt5PendingSide !== side) {
         mt5PendingSide = side;
@@ -2598,20 +3017,15 @@
 
       fb.textContent = `Đang gửi lệnh ${side} ${calcRes.finalLot.toFixed(2)} Lot sang MT5...`;
 
-      const baseUrl = String(appData.bridge.url || 'http://127.0.0.1:8765').replace(/\/+$/, '');
       try {
-        const res = await fetch(`${baseUrl}/order`, {
+        const data = await fetchBridgeJson('/order', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             'X-Bridge-Token': String(appData.bridge.token || ''),
           },
           body: JSON.stringify(payload),
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          throw new Error(data.error || `MT5 từ chối (HTTP ${res.status})`);
-        }
+        }, 10000);
 
         const tpDisplay = data.tp > 0 ? ` • TP ${data.tp}` : '';
         const okMsg = `✓ Đã khớp #${data.ticket}: ${data.side} ${Number(data.lot).toFixed(2)} Lot @ ${data.price} • SL ${data.sl}${tpDisplay}`;
@@ -2623,7 +3037,7 @@
           setTimeout(() => fetchMt5Positions(), 350);
         }
 
-        if (appData.bridge.autoLogTrade) {
+        if (appData.bridge.autoLogTrade && !data.duplicate_guarded) {
           const realSlDist = Math.abs((Number(data.price) || 0) - (Number(data.sl) || 0)) || calcRes.effSL;
           const newTrade = normalizeTrade({
             id: 'mt5_' + data.ticket + '_' + Date.now(),
@@ -2631,7 +3045,7 @@
             direction: side,
             sl: Number(realSlDist.toFixed(1)),
             lot: Number(data.lot),
-            risk: Number((Number(data.lot) * realSlDist * (Number(appData.settings.contractSize) || 1)).toFixed(2)),
+            risk: roundMoney(Number(data.lot) * realSlDist * (Number(appData.settings.contractSize) || 1)),
             result: 'Đang chạy',
             r: 0,
             pnl: 0,
@@ -2648,9 +3062,11 @@
             image: '',
             note: `MT5 #${data.ticket} @ ${data.price} | SL ${data.sl}${tpDisplay}`,
           });
-          appData.journal.unshift(newTrade);
-          saveData();
-          renderJournalTable();
+          if (newTrade) {
+            appData.journal.unshift(newTrade);
+            saveData();
+            renderJournalTable();
+          }
         }
       } catch (err) {
         fb.textContent = `✗ Lỗi gửi lệnh: ${err.message}`;
@@ -2979,9 +3395,9 @@
       }
 
       const slDist = Math.abs(entry - chartPlan.slPrice);
-      const calcLotEl = document.getElementById('out-lot');
-      const lotNow = parseFloat(calcLotEl ? calcLotEl.textContent : '0') || 0;
-      const lossUSD = lotNow * slDist * cs;
+      const liveCalc = computeLotCore(slDist, slDist);
+      const lotNow = liveCalc.finalLot;
+      const lossUSD = liveCalc.actualLoss;
 
       const entryOpts = {
         price: entry,
@@ -3000,7 +3416,7 @@
         lineWidth: 2,
         lineStyle: LightweightCharts.LineStyle.Solid,
         axisLabelVisible: true,
-        title: `↕ SL (-${slDist.toFixed(1)} | -${formatUSD(lossUSD)})`,
+        title: `↕ SL (-${slDist.toFixed(1)} | ${lotNow.toFixed(2)}L | -${formatUSD(lossUSD)})`,
       };
       if (planLines.sl) planLines.sl.applyOptions(slOpts);
       else planLines.sl = candleSeries.createPriceLine(slOpts);
@@ -3008,7 +3424,7 @@
       if (chartPlan.tpPrice > 0) {
         const tpDist = Math.abs(chartPlan.tpPrice - entry);
         const rrVal = slDist > 0 ? tpDist / slDist : 0;
-        const winUSD = lotNow * tpDist * cs;
+        const winUSD = roundMoney(lotNow * tpDist * cs);
         const tpOpts = {
           price: chartPlan.tpPrice,
           color: '#0D9488',
@@ -3039,24 +3455,26 @@
           : 'chart-dir-btn py-2 rounded-xl text-xs font-extrabold transition-all cursor-pointer text-[#6E5B7E] hover:text-[#2A1B38]';
       });
 
+      const hasPlanSl = hasChart && chartPlan.visible && chartPlan.slPrice > 0;
+      const slDist = hasPlanSl ? Math.abs(entry - chartPlan.slPrice) : calcRes.effSL;
+      // Luôn tính lại Lot trực tiếp theo slDist live trên biểu đồ để tránh vượt Risk khi giá chạy!
+      const effectiveRes = hasPlanSl ? computeLotCore(slDist, slDist, cap) : calcRes;
+
       const stBadge = document.getElementById('chart-lot-status');
-      stBadge.textContent = calcRes.statusText;
-      stBadge.className = `px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${calcRes.statusCls}`;
+      stBadge.textContent = effectiveRes.statusText;
+      stBadge.className = `px-2.5 py-0.5 rounded-full text-[10px] font-extrabold ${effectiveRes.statusCls}`;
 
-      document.getElementById('chart-out-lot').textContent = calcRes.finalLot.toFixed(2);
-      document.getElementById('chart-risk-summary').textContent = `Mục tiêu: ${formatUSD(calcRes.targetRiskUSD)} (${calcRes.targetRiskPct.toFixed(2)}%)`;
+      document.getElementById('chart-out-lot').textContent = effectiveRes.finalLot.toFixed(2);
+      document.getElementById('chart-risk-summary').textContent = `Mục tiêu: ${formatUSD(effectiveRes.targetRiskUSD)} (${effectiveRes.targetRiskPct.toFixed(2)}%)`;
 
-      const slDist = hasChart && chartPlan.visible && chartPlan.slPrice > 0
-        ? Math.abs(entry - chartPlan.slPrice)
-        : calcRes.effSL;
-      const lossUSD = calcRes.finalLot * slDist * cs;
+      const lossUSD = effectiveRes.actualLoss;
 
       let rr = Number(appData.bridge.tpR) || 0;
-      let tpProfit = lossUSD * rr;
+      let tpProfit = roundMoney(lossUSD * rr);
       if (hasChart && chartPlan.visible && chartPlan.tpPrice > 0 && slDist > 0) {
         const tpDist = Math.abs(chartPlan.tpPrice - entry);
         rr = tpDist / slDist;
-        tpProfit = calcRes.finalLot * tpDist * cs;
+        tpProfit = roundMoney(effectiveRes.finalLot * tpDist * cs);
       } else if (hasChart && chartPlan.visible && chartPlan.tpPrice === 0) {
         rr = 0;
         tpProfit = 0;
@@ -3078,12 +3496,12 @@
       }
 
       // Cảnh báo hàng rào
-      const personalCapUSD = cap.init * ((Number(appData.capital.personalDailyPct) || 2) / 100);
+      const personalCapUSD = roundMoney(cap.init * (Math.max(0.1, Number(appData.capital.personalDailyPct) || 2) / 100));
       const maxConsec = Math.max(1, Number(appData.capital.maxConsecLosses) || 3);
       const reasons = [];
       if (personalCapUSD > 0 && cap.todayLoss >= personalCapUSD) reasons.push(`đã chạm giới hạn lỗ cá nhân ngày (${formatUSD(personalCapUSD)})`);
       if (cap.consecLosses >= maxConsec) reasons.push(`đã thua ${cap.consecLosses}/${maxConsec} lệnh liên tiếp`);
-      if (calcRes.warningMsg) reasons.push(calcRes.warningMsg);
+      if (effectiveRes.warningMsg) reasons.push(effectiveRes.warningMsg);
 
       const gEl = document.getElementById('chart-guardrail-banner');
       if (reasons.length) {
@@ -3093,10 +3511,11 @@
         gEl.classList.add('hidden');
       }
 
-      // Nút BUY/SELL Tab 5
+      // Nút BUY/SELL Tab 5 (có khóa theo Stale Data)
+      const fresh = getMt5FreshnessState();
       const now = Date.now();
       const inCooldown = now < mt5CooldownUntil;
-      const disabled = !mt5Connected || mt5Busy || inCooldown || calcRes.finalLot <= 0 || slDist <= 0;
+      const disabled = !mt5Connected || fresh.isHardStale || mt5Busy || inCooldown || effectiveRes.finalLot <= 0 || slDist <= 0;
       document.getElementById('btn-chart-sell').disabled = disabled;
       document.getElementById('btn-chart-buy').disabled = disabled;
 
@@ -3106,8 +3525,8 @@
       document.getElementById('btn-chart-buy-title').textContent =
         inCooldown ? `Chờ ${cdSec}s...` : (mt5PendingSide === 'BUY' ? 'BẤM LẠI KHỚP BUY!' : 'BUY MARKET');
 
-      document.getElementById('btn-chart-sell-sub').textContent = `${calcRes.finalLot.toFixed(2)} Lot • SL ${slDist.toFixed(1)}`;
-      document.getElementById('btn-chart-buy-sub').textContent = `${calcRes.finalLot.toFixed(2)} Lot • SL ${slDist.toFixed(1)}`;
+      document.getElementById('btn-chart-sell-sub').textContent = `${effectiveRes.finalLot.toFixed(2)} Lot • SL ${slDist.toFixed(1)}`;
+      document.getElementById('btn-chart-buy-sub').textContent = `${effectiveRes.finalLot.toFixed(2)} Lot • SL ${slDist.toFixed(1)}`;
 
       if (activeTab === 'chart' && chartPlan.visible && hasChart) {
         refreshPlanPriceLines();
@@ -3168,18 +3587,19 @@
 
     async function fetchMt5Candles(isFullLoad) {
       if (!mt5Connected || mt5BridgeVersion === '1.0') return;
+      if (chartCandlesInFlight && !isFullLoad) return;
+      const sessionAtStart = mt5SessionSeq;
+      chartCandlesInFlight = true;
       const b = appData.bridge;
-      const baseUrl = String(b.url || 'http://127.0.0.1:8765').replace(/\/+$/, '');
       const tf = appData.chart.timeframe || 'M1';
       const count = isFullLoad ? 400 : 3;
 
       try {
-        const res = await fetch(`${baseUrl}/candles?tf=${encodeURIComponent(tf)}&count=${count}`, {
+        const data = await fetchBridgeJson(`/candles?tf=${encodeURIComponent(tf)}&count=${count}`, {
           method: 'GET',
           headers: { 'X-Bridge-Token': String(b.token || '') },
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok || !Array.isArray(data.candles)) return;
+        }, 4500);
+        if (sessionAtStart !== mt5SessionSeq || !Array.isArray(data.candles)) return;
 
         if (Number.isFinite(Number(data.broker_offset_sec))) {
           mt5Live.brokerOffsetSec = Number(data.broker_offset_sec);
@@ -3194,7 +3614,6 @@
             const plottedT = bar.time + shift;
             if (plottedT < chartLastPlottedTime) continue;
 
-            // Đồng bộ mảng gốc trong bộ nhớ
             const lastIdx = chartRawCandles.length - 1;
             if (lastIdx >= 0 && chartRawCandles[lastIdx].time === bar.time) {
               chartRawCandles[lastIdx] = bar;
@@ -3220,30 +3639,36 @@
             chartLastPlottedTime = plottedT;
           }
           refreshPlanPriceLines();
+          calculateLot();
         }
 
         const nowStr = new Date().toLocaleTimeString('vi-VN');
         document.getElementById('chart-last-update').textContent = `Cập nhật live lúc ${nowStr} (${tf} • ${chartRawCandles.length} nến)`;
       } catch (err) {
         // Bỏ qua lỗi mạng ngắn hạn trong vòng poll
+      } finally {
+        chartCandlesInFlight = false;
       }
     }
 
     async function fetchMt5Positions() {
-      if (!mt5Connected || mt5BridgeVersion === '1.0') return;
+      if (!mt5Connected || mt5BridgeVersion === '1.0' || chartPosInFlight) return;
+      const sessionAtStart = mt5SessionSeq;
+      chartPosInFlight = true;
       const b = appData.bridge;
-      const baseUrl = String(b.url || 'http://127.0.0.1:8765').replace(/\/+$/, '');
       try {
-        const res = await fetch(`${baseUrl}/positions`, {
+        const data = await fetchBridgeJson('/positions', {
           method: 'GET',
           headers: { 'X-Bridge-Token': String(b.token || '') },
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) return;
+        }, 4000);
+        if (sessionAtStart !== mt5SessionSeq) return;
         chartPositions = Array.isArray(data.positions) ? data.positions : [];
         renderPositionsUI();
         renderPositionPriceLines();
-      } catch (err) {}
+      } catch (err) {
+      } finally {
+        chartPosInFlight = false;
+      }
     }
 
     function renderPositionPriceLines() {
@@ -3329,6 +3754,7 @@
         const sideCls = p.side === 'BUY' ? 'bg-[#CFF1EF] text-[#0F5257]' : 'bg-[#FBCFFC] text-[#2A1B38]';
         const pnlCls = p.profit > 0 ? 'text-[#0F5257]' : p.profit < 0 ? 'text-[#BE123C]' : 'text-[#2A1B38]';
         const isPendingClose = posPendingCloseTicket === p.ticket;
+        const isTicketBusy = posBusyTickets.has(p.ticket);
         return `
           <tr class="hover:bg-[#FDF7FE]/70">
             <td class="py-2.5 px-4 font-bold text-[#6E5B7E]">#${p.ticket}</td>
@@ -3344,11 +3770,11 @@
             <td class="py-2.5 px-3 text-right font-black ${pnlCls} tabular-nums">${formatUSD(p.profit, true)}</td>
             <td class="py-2.5 px-4 text-right whitespace-nowrap font-sans">
               <div class="inline-flex items-center gap-1.5">
-                <button type="button" data-pos-be="${p.ticket}" class="px-2.5 py-1 rounded-lg bg-[#E8FAF9] hover:bg-[#CFF1EF] text-[#0F5257] text-[10px] font-extrabold cursor-pointer">
-                  Dời SL → BE
+                <button type="button" data-pos-be="${p.ticket}" ${isTicketBusy ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg bg-[#E8FAF9] hover:bg-[#CFF1EF] text-[#0F5257] text-[10px] font-extrabold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                  ${isTicketBusy ? 'Đang xử lý...' : 'Dời SL → BE'}
                 </button>
-                <button type="button" data-pos-close="${p.ticket}" class="px-2.5 py-1 rounded-lg ${isPendingClose ? 'bg-[#BE123C] text-[#FFFFFF]' : 'bg-[#FFE4E6] hover:bg-[#FECDD3] text-[#BE123C]'} text-[10px] font-extrabold cursor-pointer">
-                  ${isPendingClose ? 'Bấm lại Đóng!' : 'Đóng lệnh'}
+                <button type="button" data-pos-close="${p.ticket}" ${isTicketBusy ? 'disabled' : ''} class="px-2.5 py-1 rounded-lg ${isPendingClose ? 'bg-[#BE123C] text-[#FFFFFF]' : 'bg-[#FFE4E6] hover:bg-[#FECDD3] text-[#BE123C]'} text-[10px] font-extrabold cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed">
+                  ${isTicketBusy ? 'Đang đóng...' : (isPendingClose ? 'Bấm lại Đóng!' : 'Đóng lệnh')}
                 </button>
               </div>
             </td>
@@ -3365,28 +3791,35 @@
     }
 
     async function movePositionToBE(ticket) {
-      if (!mt5Connected) return;
-      const baseUrl = String(appData.bridge.url || 'http://127.0.0.1:8765').replace(/\/+$/, '');
+      if (!mt5Connected || posBusyTickets.has(ticket)) return;
+      posBusyTickets.add(ticket);
+      renderPositionsUI();
       try {
-        const res = await fetch(`${baseUrl}/modify`, {
+        const data = await fetchBridgeJson('/modify', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             'X-Bridge-Token': String(appData.bridge.token || ''),
           },
-          body: JSON.stringify({ ticket, action_mode: 'be', be_offset: 0 }),
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+          body: JSON.stringify({
+            client_req_id: makeClientReqId('be_' + ticket),
+            ticket,
+            action_mode: 'be',
+            be_offset: 0,
+          }),
+        }, 10000);
         showToast(`✓ Đã dời SL lệnh #${ticket} về Hòa vốn (${data.sl})`);
         fetchMt5Positions();
       } catch (err) {
         showToast(`Không dời BE được: ${err.message}`);
+      } finally {
+        posBusyTickets.delete(ticket);
+        renderPositionsUI();
       }
     }
 
     async function closeMt5Position(ticket) {
-      if (!mt5Connected) return;
+      if (!mt5Connected || posBusyTickets.has(ticket)) return;
       if (posPendingCloseTicket !== ticket) {
         posPendingCloseTicket = ticket;
         renderPositionsUI();
@@ -3401,23 +3834,29 @@
 
       posPendingCloseTicket = null;
       if (posPendingCloseTimer) clearTimeout(posPendingCloseTimer);
-      const baseUrl = String(appData.bridge.url || 'http://127.0.0.1:8765').replace(/\/+$/, '');
+      posBusyTickets.add(ticket);
+      renderPositionsUI();
       try {
-        const res = await fetch(`${baseUrl}/close`, {
+        const data = await fetchBridgeJson('/close', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             'X-Bridge-Token': String(appData.bridge.token || ''),
           },
-          body: JSON.stringify({ ticket, deviation: Math.max(5, parseInt(appData.bridge.deviation, 10) || 50) }),
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) throw new Error(data.error || `HTTP ${res.status}`);
+          body: JSON.stringify({
+            client_req_id: makeClientReqId('cls_' + ticket),
+            ticket,
+            deviation: Math.max(5, parseInt(appData.bridge.deviation, 10) || 50),
+          }),
+        }, 10000);
         showToast(`✓ Đã đóng lệnh #${ticket} @ ${data.price} (${formatUSD(data.profit, true)})`);
         fetchMt5Positions();
         fetchMt5Status(false);
       } catch (err) {
         showToast(`Lỗi đóng lệnh #${ticket}: ${err.message}`);
+      } finally {
+        posBusyTickets.delete(ticket);
+        renderPositionsUI();
       }
     }
 
@@ -3471,6 +3910,7 @@
       updateMt5ConnectionUI();
       renderCandlesFull(true);
       document.getElementById('chart-last-update').textContent = `Chế độ DEMO (${appData.chart.timeframe}) • Thử kéo đường SL/TP ngay trên nến!`;
+      document.getElementById('chart-exec-feedback').textContent = 'Đang chạy chế độ DEMO (nến mẫu). Kết nối MT5 Live để mở khóa nút bắn lệnh.';
       showToast('Đã bật biểu đồ mẫu (Demo) — hãy thử kéo đường SL đỏ / TP xanh trên biểu đồ!');
 
       chartDemoTimer = setInterval(() => {
@@ -3492,7 +3932,10 @@
           });
         }
         updateMt5ConnectionUI();
-        if (chartPlan.visible) refreshPlanPriceLines();
+        if (chartPlan.visible) {
+          refreshPlanPriceLines();
+          calculateLot();
+        }
       }, 1000);
     }
 
@@ -3817,6 +4260,7 @@
 
       const list = appData.journal
         .map(normalizeTrade)
+        .filter(Boolean)
         .filter((t) => journalFilter === 'ALL' || t.grade === journalFilter);
 
       const emptyEl = document.getElementById('journal-empty');
@@ -3911,15 +4355,16 @@
           const idx = appData.journal.findIndex((x) => x.id === id);
           if (idx === -1) return;
           const tr = normalizeTrade(appData.journal[idx]);
+          if (!tr) return;
           tr.result = newRes;
           tr.r = newRes === 'Win' ? 3 : (newRes === 'Loss' ? -1 : 0);
-          tr.pnl = Number((tr.risk * tr.r).toFixed(2));
+          tr.pnl = roundMoney(tr.risk * tr.r);
           appData.journal[idx] = tr;
           if (document.getElementById('j-auto-balance').checked) {
-            appData.capital.currentBalance = Number((appData.capital.currentBalance + tr.pnl).toFixed(2));
+            appData.capital.currentBalance = roundMoney(appData.capital.currentBalance + tr.pnl);
           }
           saveData();
-          refreshAllViews();
+          syncAllInputs();
           showToast(`Đã đóng lệnh: ${newRes} (${formatUSD(tr.pnl, true)})`);
         });
       });
@@ -3965,10 +4410,19 @@
 
       tbody.querySelectorAll('[data-del]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          appData.journal = appData.journal.filter((x) => x.id !== btn.dataset.del);
+          const delId = btn.dataset.del;
+          const target = appData.journal.find((x) => x && x.id === delId);
+          appData.journal = appData.journal.filter((x) => x && x.id !== delId);
+          let revertedMsg = '';
+          if (target && target.result !== 'Đang chạy' && document.getElementById('j-auto-balance').checked) {
+            const delta = roundMoney(-(Number(target.pnl) || 0));
+            appData.capital.currentBalance = Math.max(0, roundMoney(appData.capital.currentBalance + delta));
+            if (delta !== 0) revertedMsg = ` (đã hoàn số dư ${formatUSD(delta, true)})`;
+          }
+          if (editingTradeId === delId) resetJournalForm();
           saveData();
-          refreshAllViews();
-          showToast('Đã xóa lệnh khỏi Nhật ký');
+          syncAllInputs();
+          showToast(`Đã xóa lệnh khỏi Nhật ký${revertedMsg}`);
         });
       });
     }
@@ -3976,13 +4430,13 @@
     // ==================== TAB 3: THỐNG KÊ & FIXED LOT ====================
     function updateFixedLotSimulator() {
       const lotVal = Math.max(0, parseFloat(document.getElementById('sim-fixed-lot').value) || 0);
-      const avgSL = parseFloat(document.getElementById('sim-avg-sl').textContent) || 0;
-      const maxSL = parseFloat(document.getElementById('sim-max-sl').textContent) || 0;
+      const avgSL = lastStatsAvgSL;
+      const maxSL = lastStatsMaxSL;
       const cs = Math.max(0.0001, Number(appData.settings.contractSize) || 1);
       const cap = computeCapitalState();
 
-      const avgLoss = lotVal * avgSL * cs;
-      const maxLoss = lotVal * maxSL * cs;
+      const avgLoss = roundMoney(lotVal * avgSL * cs);
+      const maxLoss = roundMoney(lotVal * maxSL * cs);
 
       document.getElementById('sim-avg-loss').textContent = formatUSD(avgLoss);
       document.getElementById('sim-max-loss').textContent = formatUSD(maxLoss);
@@ -4078,7 +4532,7 @@
     }
 
     function renderGradeAndTimingStats() {
-      const all = appData.journal.map(normalizeTrade);
+      const all = appData.journal.map(normalizeTrade).filter(Boolean);
       const gradeRows = [
         { key: 'A+', label: 'A+ (≥5đ)', badge: 'bg-[#BE79DF] text-[#FFFFFF]' },
         { key: 'B', label: 'B (2–4đ)', badge: 'bg-[#FEF3C7] text-[#B45309]' },
@@ -4159,7 +4613,7 @@
           : 'sfilter-btn px-3.5 py-1.5 rounded-full text-xs font-extrabold transition-all cursor-pointer text-[#6E5B7E] hover:text-[#2A1B38]';
       });
 
-      const all = appData.journal.map(normalizeTrade);
+      const all = appData.journal.map(normalizeTrade).filter(Boolean);
       const filtered = statsFilter === 'aplus'
         ? all.filter((t) => t.grade === 'A+' && t.discipline === 'Đúng kỷ luật')
         : all;
@@ -4175,6 +4629,9 @@
       const minSL = sls.length ? Math.min(...sls) : 0;
       const p75SL = calcPercentile(sls, 0.75);
       const maxSL = sls.length ? Math.max(...sls) : 0;
+
+      lastStatsAvgSL = avgSL;
+      lastStatsMaxSL = maxSL;
 
       const refRisk = cap.safeRiskUSD > 0 ? cap.safeRiskUSD : (cap.init * 0.005);
       const safeFixedLot = p75SL > 0 ? floorToStep(refRisk / (p75SL * cs), appData.settings.volStep) : 0;
@@ -4473,8 +4930,14 @@
     }
 
     // ==================== ĐỒNG BỘ GIAO DIỆN ====================
-    function switchTab(tabName) {
+    function switchTab(tabName, skipSave) {
       activeTab = tabName;
+      if (appData && appData.ui && !skipSave) {
+        appData.ui.activeTab = tabName;
+        saveData();
+      }
+      if (tabSwitchTimer) { clearTimeout(tabSwitchTimer); tabSwitchTimer = null; }
+
       document.querySelectorAll('.tab-panel').forEach((el) => el.classList.add('hidden'));
       const target = document.getElementById(`panel-${tabName}`);
       if (target) target.classList.remove('hidden');
@@ -4496,14 +4959,14 @@
       if (tabName === 'calc') {
         calculateLot();
         const slInput = document.getElementById('calc-sl');
-        if (slInput && appData.calc.slMode === 'distance') {
-          setTimeout(() => slInput.focus(), 50);
+        if (slInput && appData.calc.slMode === 'distance' && window.innerWidth >= 1024) {
+          tabSwitchTimer = setTimeout(() => slInput.focus(), 50);
         }
       }
       if (tabName === 'chart') {
         renderChartToolbarState();
         updateMt5ConnectionUI();
-        setTimeout(() => {
+        tabSwitchTimer = setTimeout(() => {
           ensureChartInitialized();
           const container = document.getElementById('mt5-chart-container');
           if (chartApi && container && container.clientWidth > 0) {
@@ -4528,13 +4991,16 @@
       document.getElementById('header-subtitle').textContent =
         `Orderflow & Volume Profile • 1 Lot = $${s.contractSize}/giá • Step ${s.volStep}`;
 
-      document.getElementById('calc-balance').value = cap.currentBalance;
+      document.getElementById('calc-balance').value = c.riskBase === 'initial' ? cap.initialBalance : cap.currentBalance;
       document.getElementById('calc-risk').value = c.riskValue;
       document.getElementById('calc-risk-unit').textContent = c.riskMode === 'percent' ? '%' : '$';
       document.getElementById('calc-sl').value = c.slDistance;
       document.getElementById('calc-entry-price').value = c.entryPrice;
       document.getElementById('calc-sl-price').value = c.slPrice;
       document.getElementById('calc-spread').value = c.spreadValue;
+      if (appData.ui) {
+        document.getElementById('j-auto-balance').checked = Boolean(appData.ui.autoBalance);
+      }
 
       const spToggle = document.getElementById('toggle-spread');
       spToggle.classList.toggle('active', Boolean(c.useSpread));
@@ -4665,6 +5131,7 @@
       document.getElementById('mt5-url').addEventListener('input', (e) => {
         appData.bridge.url = e.target.value.trim() || 'http://127.0.0.1:8765';
         saveData();
+        updateMt5ConnectionUI();
       });
       document.getElementById('mt5-token').addEventListener('input', (e) => {
         appData.bridge.token = e.target.value.trim();
@@ -4901,8 +5368,14 @@
 
       // Tab 1 Events
       document.getElementById('calc-balance').addEventListener('input', (e) => {
-        appData.capital.currentBalance = Math.max(0, parseFloat(e.target.value) || 0);
-        document.getElementById('cap-current').value = appData.capital.currentBalance;
+        const val = Math.max(0, parseFloat(e.target.value) || 0);
+        if (appData.calc.riskBase === 'initial') {
+          appData.capital.initialBalance = val;
+          document.getElementById('cap-initial').value = val;
+        } else {
+          appData.capital.currentBalance = val;
+          document.getElementById('cap-current').value = val;
+        }
         saveData();
         refreshAllViews();
       });
@@ -4927,8 +5400,19 @@
       document.querySelectorAll('.rmode-btn').forEach((b) => {
         b.addEventListener('click', () => {
           if (appData.calc.riskMode === b.dataset.rmode) return;
+          const cap = computeCapitalState();
+          const base = appData.calc.riskBase === 'initial' ? cap.init : cap.curr;
+          const prevVal = Math.max(0, Number(appData.calc.riskValue) || 0);
+          if (b.dataset.rmode === 'usd') {
+            // Quy đổi tương đương % -> $ USD (giữ nguyên số tiền rủi ro và số Lot)
+            const usdVal = base > 0 ? roundMoney(base * (prevVal / 100)) : 25;
+            appData.calc.riskValue = usdVal > 0 ? usdVal : 25;
+          } else {
+            // Quy đổi tương đương $ USD -> %
+            const pctVal = base > 0 ? Number(((prevVal / base) * 100).toFixed(2)) : 0.5;
+            appData.calc.riskValue = pctVal > 0 ? pctVal : 0.5;
+          }
           appData.calc.riskMode = b.dataset.rmode;
-          appData.calc.riskValue = b.dataset.rmode === 'percent' ? 0.5 : 25;
           saveData();
           syncAllInputs();
         });
@@ -4943,7 +5427,27 @@
 
       document.querySelectorAll('.slmode-btn').forEach((b) => {
         b.addEventListener('click', () => {
-          appData.calc.slMode = b.dataset.slmode;
+          const nextMode = b.dataset.slmode;
+          if (appData.calc.slMode === nextMode) return;
+          if (nextMode === 'price') {
+            // Đồng bộ khoảng cách SL hiện tại sang cặp Giá Entry & SL
+            const entryRef = mt5Connected && mt5Live.bid > 0
+              ? getLiveEntryForDir(appData.calc.direction)
+              : (Number(appData.calc.entryPrice) > 0 ? Number(appData.calc.entryPrice) : (Number(appData.settings.priceEst) || 26850));
+            const dist = Math.max(0, Number(appData.calc.slDistance) || 0);
+            appData.calc.entryPrice = Number(entryRef.toFixed(2));
+            appData.calc.slPrice = dist > 0
+              ? Number((appData.calc.direction === 'BUY' ? Math.max(0, entryRef - dist) : entryRef + dist).toFixed(2))
+              : Number(entryRef.toFixed(2));
+          } else {
+            // Đồng bộ chênh lệch |Entry - SL| sang Khoảng cách SL
+            const ep = Math.max(0, Number(appData.calc.entryPrice) || 0);
+            const sp = Math.max(0, Number(appData.calc.slPrice) || 0);
+            if (ep > 0 && sp > 0) {
+              appData.calc.slDistance = Number(Math.abs(ep - sp).toFixed(1));
+            }
+          }
+          appData.calc.slMode = nextMode;
           saveData();
           syncAllInputs();
         });
@@ -4985,12 +5489,12 @@
       });
 
       document.getElementById('calc-entry-price').addEventListener('input', (e) => {
-        appData.calc.entryPrice = parseFloat(e.target.value) || 0;
+        appData.calc.entryPrice = Math.max(0, parseFloat(e.target.value) || 0);
         saveData();
         calculateLot();
       });
       document.getElementById('calc-sl-price').addEventListener('input', (e) => {
-        appData.calc.slPrice = parseFloat(e.target.value) || 0;
+        appData.calc.slPrice = Math.max(0, parseFloat(e.target.value) || 0);
         saveData();
         calculateLot();
       });
@@ -5040,6 +5544,12 @@
 
       document.getElementById('j-risk').addEventListener('input', updatePnLPreview);
       document.getElementById('j-r').addEventListener('input', updatePnLPreview);
+      document.getElementById('j-auto-balance').addEventListener('change', (e) => {
+        if (appData.ui) {
+          appData.ui.autoBalance = e.target.checked;
+          saveData();
+        }
+      });
 
       document.getElementById('btn-cancel-edit').addEventListener('click', () => {
         resetJournalForm();
@@ -5049,8 +5559,10 @@
         const sl = Math.max(0, parseFloat(document.getElementById('j-sl').value) || 0);
         const lot = Math.max(0, parseFloat(document.getElementById('j-lot').value) || 0);
         const risk = Math.max(0, parseFloat(document.getElementById('j-risk').value) || 0);
-        const rVal = formState.result === 'Đang chạy' ? 0 : (parseFloat(document.getElementById('j-r').value) || 0);
-        const pnl = Number((risk * rVal).toFixed(2));
+        let rVal = formState.result === 'Đang chạy' || formState.result === 'BE' ? 0 : (parseFloat(document.getElementById('j-r').value) || 0);
+        if (formState.result === 'Win' && rVal < 0) rVal = Math.abs(rVal);
+        if (formState.result === 'Loss' && rVal > 0) rVal = -Math.abs(rVal);
+        const pnl = roundMoney(risk * rVal);
         const siresRes = evaluateSiresForm();
 
         const rec = normalizeTrade({
@@ -5074,22 +5586,23 @@
           image: document.getElementById('j-image').value.trim(),
           note: document.getElementById('j-note').value.trim(),
         });
+        if (!rec) return;
 
         const autoBal = document.getElementById('j-auto-balance').checked;
         if (editingTradeId) {
-          const idx = appData.journal.findIndex((x) => x.id === editingTradeId);
+          const idx = appData.journal.findIndex((x) => x && x.id === editingTradeId);
           if (idx !== -1) {
             const oldPnl = Number(appData.journal[idx].pnl) || 0;
             appData.journal[idx] = rec;
             if (autoBal) {
-              appData.capital.currentBalance = Number((appData.capital.currentBalance - oldPnl + pnl).toFixed(2));
+              appData.capital.currentBalance = Math.max(0, roundMoney(appData.capital.currentBalance - oldPnl + pnl));
             }
           }
           showToast('Đã cập nhật lệnh trong Nhật ký');
         } else {
           appData.journal.unshift(rec);
           if (autoBal && rec.result !== 'Đang chạy') {
-            appData.capital.currentBalance = Number((appData.capital.currentBalance + pnl).toFixed(2));
+            appData.capital.currentBalance = Math.max(0, roundMoney(appData.capital.currentBalance + pnl));
           }
           showToast(`Đã lưu lệnh Hạng ${rec.grade} (${rec.checklistScore}đ) vào Nhật ký!`);
         }
@@ -5102,6 +5615,10 @@
       document.querySelectorAll('.jfilter-btn').forEach((b) => {
         b.addEventListener('click', () => {
           journalFilter = b.dataset.jfilter;
+          if (appData.ui) {
+            appData.ui.journalFilter = journalFilter;
+            saveData();
+          }
           renderJournalTable();
         });
       });
@@ -5162,13 +5679,14 @@
         const headers = ['NgayGio', 'Chieu', 'SL', 'Lot', 'RiskUSD', 'KetQua', 'SoR', 'PnLUSD', 'TrangThai', 'POI', 'Setup', 'Orderflow', 'KieuVaoLenh', 'DiemSires', 'Veto', 'Hang', 'KyLuat', 'Anh', 'GhiChu'];
         const rows = appData.journal.map((rawT) => {
           const t = normalizeTrade(rawT);
+          if (!t) return null;
           return [
             t.datetime, t.direction, t.sl, t.lot, t.risk, t.result, t.r, t.pnl, t.state, t.poi,
             `"${t.setup}"`, `"${(t.orderflows || []).join('; ')}"`, `"${t.entryTiming}"`,
             t.checklistScore, `"${t.vetos.join(';')}"`, t.grade, `"${t.discipline}"`,
             `"${t.image || ''}"`, `"${(t.note || '').replace(/"/g, '""')}"`
           ].join(',');
-        });
+        }).filter(Boolean);
         const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
@@ -5202,18 +5720,16 @@
         reader.onload = (ev) => {
           try {
             const p = JSON.parse(ev.target.result);
-            if (p && Array.isArray(p.journal)) {
-              appData = {
-                settings: { ...DEFAULT_DATA.settings, ...(p.settings || {}) },
-                calc: { ...DEFAULT_DATA.calc, ...(p.calc || {}) },
-                capital: { ...DEFAULT_DATA.capital, ...(p.capital || {}) },
-                bridge: { ...DEFAULT_DATA.bridge, ...(p.bridge || {}) },
-                chart: { ...DEFAULT_DATA.chart, ...(p.chart || {}) },
-                journal: p.journal.map(normalizeTrade),
-              };
+            if (p && typeof p === 'object' && !Array.isArray(p) && Array.isArray(p.journal)) {
+              const skippedCount = p.journal.filter((x) => !x || typeof x !== 'object').length;
+              appData = sanitizeAppData(p);
+              journalFilter = appData.ui.journalFilter;
+              statsFilter = appData.ui.statsFilter;
               saveData();
               syncAllInputs();
-              showToast(`Đã khôi phục ${appData.journal.length} lệnh từ JSON!`);
+              showToast(skippedCount > 0
+                ? `Đã khôi phục ${appData.journal.length} lệnh (đã lọc bỏ ${skippedCount} mục lỗi)!`
+                : `Đã khôi phục ${appData.journal.length} lệnh từ JSON!`);
             } else {
               showToast('File JSON không đúng định dạng ứng dụng');
             }
@@ -5229,6 +5745,10 @@
       document.querySelectorAll('.sfilter-btn').forEach((b) => {
         b.addEventListener('click', () => {
           statsFilter = b.dataset.sfilter;
+          if (appData.ui) {
+            appData.ui.statsFilter = statsFilter;
+            saveData();
+          }
           renderStatsTab();
         });
       });
@@ -5253,29 +5773,45 @@
       });
 
       const capInputBind = [
-        ['cap-target-pct', 'targetPct', true],
-        ['cap-maxloss-pct', 'maxLossPct', true],
-        ['cap-daily-pct', 'dailyPct', true],
-        ['cap-min-days', 'minDays', true],
-        ['cap-initial', 'initialBalance', false],
-        ['cap-daystart', 'dayStartBalance', false],
-        ['cap-current', 'currentBalance', false],
-        ['cap-winrate', 'winrate', false],
-        ['cap-rr', 'avgRR', false],
-        ['cap-personal-daily', 'personalDailyPct', false],
-        ['cap-max-consec', 'maxConsecLosses', false],
+        ['cap-target-pct', 'targetPct', true, 0.5, 100],
+        ['cap-maxloss-pct', 'maxLossPct', true, 1, 100],
+        ['cap-daily-pct', 'dailyPct', true, 0, 100],
+        ['cap-min-days', 'minDays', true, 0, 365],
+        ['cap-initial', 'initialBalance', false, 0, 100000000],
+        ['cap-daystart', 'dayStartBalance', false, 0, 100000000],
+        ['cap-current', 'currentBalance', false, 0, 100000000],
+        ['cap-winrate', 'winrate', false, 0, 95],
+        ['cap-rr', 'avgRR', false, 0, 50],
+        ['cap-personal-daily', 'personalDailyPct', false, 0.1, 100],
+        ['cap-max-consec', 'maxConsecLosses', false, 1, 50],
       ];
 
-      capInputBind.forEach(([elId, prop, setCustom]) => {
-        document.getElementById(elId).addEventListener('input', (e) => {
-          appData.capital[prop] = parseFloat(e.target.value) || 0;
+      capInputBind.forEach(([elId, prop, setCustom, minV, maxV]) => {
+        const el = document.getElementById(elId);
+        el.addEventListener('input', (e) => {
+          const parsed = parseFloat(e.target.value);
+          const rawVal = Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
+          const clamped = (prop === 'personalDailyPct' || prop === 'maxConsecLosses')
+            ? Math.max(minV, Math.min(maxV, rawVal || minV))
+            : Math.min(maxV, rawVal);
+          appData.capital[prop] = clamped;
           if (setCustom) {
             appData.capital.preset = 'custom';
             document.getElementById('cap-preset').value = 'custom';
           }
-          if (prop === 'currentBalance') {
+          if (prop === 'currentBalance' && appData.calc.riskBase === 'current') {
             document.getElementById('calc-balance').value = appData.capital.currentBalance;
           }
+          if (prop === 'initialBalance' && appData.calc.riskBase === 'initial') {
+            document.getElementById('calc-balance').value = appData.capital.initialBalance;
+          }
+          saveData();
+          refreshAllViews();
+        });
+        el.addEventListener('blur', () => {
+          const fixed = numOr(el.value, DEFAULT_DATA.capital[prop], minV, maxV);
+          appData.capital[prop] = fixed;
+          el.value = fixed;
           saveData();
           refreshAllViews();
         });
@@ -5306,7 +5842,7 @@
       });
 
       document.getElementById('btn-sync-journal-stats').addEventListener('click', () => {
-        const cl = appData.journal.map(normalizeTrade).filter((t) => t.result !== 'Đang chạy');
+        const cl = appData.journal.map(normalizeTrade).filter((t) => t && t.result !== 'Đang chạy');
         if (!cl.length) {
           showToast('Chưa có lệnh đã đóng trong Nhật ký để đồng bộ');
           return;
@@ -5360,10 +5896,60 @@
         showToast('Đã lưu cài đặt The5ers');
       });
 
-      // Khởi tạo giao diện ban đầu
+      // Bảo vệ toàn cục ô nhập số: chặn dấu âm (trừ ô Kết quả R) & chuẩn hóa copy/paste dấu phẩy/chấm kiểu VN/US
+      document.querySelectorAll('input[type="number"]').forEach((inp) => {
+        const allowNeg = inp.dataset.allowNeg === '1';
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'e' || e.key === 'E' || e.key === '+') e.preventDefault();
+          if (!allowNeg && e.key === '-') e.preventDefault();
+        });
+        inp.addEventListener('paste', (e) => {
+          const text = (e.clipboardData || window.clipboardData)?.getData('text');
+          if (!text) return;
+          const num = parseLocaleNumber(text);
+          if (Number.isFinite(num)) {
+            e.preventDefault();
+            const safeVal = allowNeg ? num : Math.max(0, num);
+            inp.value = String(safeVal);
+            inp.dispatchEvent(new Event('input', { bubbles: true }));
+          } else {
+            e.preventDefault();
+            showToast('Giá trị dán vào không phải số hợp lệ!');
+          }
+        });
+        inp.addEventListener('blur', () => {
+          if (inp.validity && inp.validity.badInput) {
+            inp.value = '';
+            inp.dispatchEvent(new Event('input', { bubbles: true }));
+            showToast('Định dạng số không hợp lệ — đã làm sạch ô nhập.');
+            return;
+          }
+          if (!allowNeg && inp.value !== '' && Number(inp.value) < 0) {
+            inp.value = '0';
+            inp.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        });
+      });
+
+      // Tự động làm mới dữ liệu MT5 tức thì khi quay lại tab trình duyệt (chống Stale Data do Chrome throttle background tab)
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && mt5PollTimer) {
+          fetchMt5Status(false).then((ok) => {
+            if (ok && mt5BridgeVersion !== '1.0') {
+              if (activeTab === 'chart') fetchMt5Candles(false);
+              fetchMt5Positions();
+            }
+          });
+        }
+      });
+
+      // Khởi tạo giao diện ban đầu & khôi phục trạng thái UI sau F5
+      journalFilter = appData.ui ? appData.ui.journalFilter : 'ALL';
+      statsFilter = appData.ui ? appData.ui.statsFilter : 'all';
+      const initialTab = appData.ui ? appData.ui.activeTab : 'calc';
       syncAllInputs();
       resetJournalForm();
-      switchTab('calc');
+      switchTab(initialTab, true);
     }
 
     window.addEventListener('DOMContentLoaded', () => {
